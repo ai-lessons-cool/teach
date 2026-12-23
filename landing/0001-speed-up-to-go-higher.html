@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed Up, End Up Slower</title>
+<style>/* course.css */
+/* course.css — shared stylesheet for every lesson and reference page.
+   Tufte-inspired: one readable column, generous margins, notes in the margin on wide screens. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --paper: #fffdf8;
+  --ink: #1d1b18;
+  --ink-soft: #5b564e;
+  --rule: #e4ddd0;
+  --accent: #b5541c;      /* burnt orange: engines, emphasis */
+  --accent-soft: #f6e6da;
+  --good: #2f7d4f;
+  --good-soft: #e2f1e7;
+  --bad: #a83232;
+  --bad-soft: #f7e1e1;
+  --note-bg: #f5f1e8;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+    --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+    --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+  --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+  --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 680px; margin: 0 auto; padding: 3rem 16px 5rem; position: relative; }
+main.wide { max-width: 920px; }
+
+header.lesson-head { margin-bottom: 2.5rem; }
+.kicker { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: 2.3rem; line-height: 1.12; font-weight: 400; margin: .3rem 0 .6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; margin: 2.6rem 0 .6rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 .4rem; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 0; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+b, strong { font-weight: 600; }
+code, kbd, .mono { font-family: var(--mono); font-size: .82em; }
+kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em; background: var(--note-bg); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* Margin notes: in the right margin on wide screens, inline boxes on narrow ones. */
+.margin {
+  font-size: .78rem; line-height: 1.45; color: var(--ink-soft);
+  background: var(--note-bg); border-radius: 6px; padding: .6rem .75rem; margin: 0 0 1rem;
+}
+@media (min-width: 1160px) {
+  .margin { float: right; clear: right; width: 230px; margin-right: -270px; background: none; padding: 0; border-left: 2px solid var(--rule); padding-left: .7rem; }
+}
+
+/* Key idea callout */
+.idea { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; margin: 1.5rem 0; font-size: 1.1rem; }
+.idea p:last-child { margin: 0; }
+
+/* Definition list for the few words a lesson introduces */
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0 1.5rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { dl.terms { grid-template-columns: 1fr; } dl.terms dd { margin-bottom: .5rem; } }
+
+/* Step labels */
+.step { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: -.3rem; }
+
+/* Boxes */
+.box { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
+.box.source { background: var(--note-bg); border: 0; }
+.box.ask { border-style: dashed; }
+.box h3 { margin-top: 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+.formula { font-family: var(--mono); font-size: .95rem; text-align: center; margin: 1rem 0; }
+
+nav.course { font-family: var(--mono); font-size: .72rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 3rem; }
+nav.course a { text-decoration: none; }
+
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; }
+
+@media print {
+  html { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .no-print, nav.course { display: none !important; }
+  a { color: inherit; }
+  .box, .idea, table { break-inside: avoid; }
+}
+
+</style>
+<script>/* orbit-sim.js */
+/* orbit-sim.js — reusable two-body orbit simulator for the course.
+ *
+ *   const sim = new OrbitSim(rootEl, {
+ *     body: OrbitSim.EARTH,                 // central body {name, mu [km^3/s^2], radius [km]}
+ *     initial: OrbitSim.circular(400),      // state {x,y,vx,vy} in km and km/s
+ *     goals: [{ text, check(info, sim), note(info, sim) }],   // sequential objectives
+ *     onGoal(index, info) {},               // fired when a goal completes
+ *   });
+ *
+ * Physics: Newtonian point-mass gravity, velocity-Verlet integration (2 s steps).
+ * Burns are idealised as impulsive: simulation time freezes while the engine fires,
+ * so a burn changes speed at a single point of the orbit. The predicted path
+ * (solid) is the exact conic for the current state; the dashed path is the orbit
+ * you had before your most recent burn.
+ *
+ * info passed to goals: { el, alt, speed, peAlt, apAlt, dvUsed (m/s), burning,
+ *                         t, speedAfterBurn, burnCount, crashed }
+ */
+(function (global) {
+  'use strict';
+
+  const EARTH = { name: 'Earth', mu: 398600.4418, radius: 6371 };
+
+  function circular(alt, body = EARTH) {
+    const r = body.radius + alt, v = Math.sqrt(body.mu / r);
+    return { x: 0, y: -r, vx: v, vy: 0 };   // bottom of the screen, moving right (counter-clockwise)
+  }
+
+  function elements(s, mu) {
+    const r = Math.hypot(s.x, s.y), v2 = s.vx * s.vx + s.vy * s.vy;
+    const h = s.x * s.vy - s.y * s.vx;
+    const energy = v2 / 2 - mu / r;
+    const a = -mu / (2 * energy);
+    const rv = s.x * s.vx + s.y * s.vy;
+    const ex = ((v2 - mu / r) * s.x - rv * s.vx) / mu;
+    const ey = ((v2 - mu / r) * s.y - rv * s.vy) / mu;
+    const e = Math.hypot(ex, ey);
+    const p = h * h / mu;
+    const bound = e < 1;
+    return {
+      r, v: Math.sqrt(v2), h, energy, a, e, p, bound,
+      argp: Math.atan2(ey, ex),
+      rp: p / (1 + e),
+      ra: bound ? p / (1 - e) : Infinity,
+      period: bound ? 2 * Math.PI * Math.sqrt(a * a * a / mu) : Infinity,
+    };
+  }
+
+  /* Ideal two-burn (Hohmann) transfer cost between circular orbits, m/s. */
+  function hohmannDv(alt1, alt2, body = EARTH) {
+    const r1 = body.radius + alt1, r2 = body.radius + alt2, a = (r1 + r2) / 2, mu = body.mu;
+    const d1 = Math.abs(Math.sqrt(mu * (2 / r1 - 1 / a)) - Math.sqrt(mu / r1));
+    const d2 = Math.abs(Math.sqrt(mu / r2) - Math.sqrt(mu * (2 / r2 - 1 / a)));
+    return 1000 * (d1 + d2);
+  }
+
+  const fmt = (n, d = 0) => Number.isFinite(n)
+    ? n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '∞';
+
+  function fmtTime(s) {
+    if (!Number.isFinite(s)) return '—';
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
+  }
+
+  const CSS = `
+  .osim { position: relative; margin: 1.5rem 0; border-radius: 10px; overflow: hidden; background: #0a0e1a; color: #dfe6f5; font-family: var(--mono, monospace); outline: none; }
+  .osim:focus-visible { box-shadow: 0 0 0 2px var(--accent, #f09a5d); }
+  .osim-stage { position: relative; height: min(68vh, 540px); min-height: 340px; }
+  .osim canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .osim-hud { position: absolute; top: 10px; left: 12px; font-size: 11.5px; line-height: 1.6; pointer-events: none; background: rgba(10,14,26,.72); padding: 6px 9px; border-radius: 6px; }
+  .osim-hud .k { color: #8090b0; display: inline-block; min-width: 76px; }
+  .osim-hud .v { color: #fff; font-weight: 600; }
+  .osim-hud .warn { color: #ff8a7a; }
+  .osim-hint { position: absolute; bottom: 10px; left: 12px; right: 12px; font-size: 11px; color: #8090b0; pointer-events: none; }
+  .osim-banner { position: absolute; inset: auto 12px 36px 12px; text-align: center; font-size: 13px; background: rgba(20,24,40,.92); border: 1px solid #3a4466; border-radius: 8px; padding: 10px; }
+  .osim-banner.bad { border-color: #ff8a7a; color: #ffc9c0; }
+  .osim-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; background: #121829; border-top: 1px solid #222b45; font-size: 12px; }
+  .osim-controls button { font: inherit; color: #dfe6f5; background: #1d2540; border: 1px solid #2e3a60; border-radius: 6px; padding: 7px 10px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .osim-controls button:hover { border-color: #5a6aa0; }
+  .osim-controls button.burn { font-weight: 600; }
+  .osim-controls button.burn.pro { border-color: #8a5a2a; }
+  .osim-controls button.burn.retro { border-color: #2a5a8a; }
+  .osim-controls button.active { background: #f09a5d; color: #1a0e05; border-color: #f09a5d; }
+  .osim-controls button.burn.retro.active { background: #6aa8f0; border-color: #6aa8f0; color: #04101f; }
+  .osim-controls label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  .osim-controls .sp { flex: 1; }
+  .osim-controls .warp { min-width: 54px; text-align: center; color: #fff; }
+  .osim-controls kbd { font-size: 10px; color: #8090b0; border: 0; background: none; padding: 0; }
+  .osim-goals { list-style: none; margin: 0; padding: 10px 14px 14px; background: #0e1322; border-top: 1px solid #222b45; font-family: var(--serif, Georgia, serif); font-size: 15px; counter-reset: g; }
+  .osim-goals li { padding: 8px 0 8px 30px; position: relative; color: #6c7896; border-bottom: 1px solid #1a2138; }
+  .osim-goals li:last-child { border-bottom: 0; }
+  .osim-goals li::before { counter-increment: g; content: counter(g); position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3a4466; font: 11px/20px var(--mono, monospace); text-align: center; }
+  .osim-goals li.current { color: #fff; }
+  .osim-goals li.current::before { border-color: #f09a5d; color: #f09a5d; }
+  .osim-goals li.done { color: #aab6d0; }
+  .osim-goals li.done::before { content: '✓'; background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+  .osim-goals .note { display: block; margin-top: 4px; font-size: 14px; color: #f3d3b8; }
+  .osim-goals b { color: inherit; }
+  `;
+
+  class OrbitSim {
+    constructor(root, opts = {}) {
+      if (!document.getElementById('osim-css')) {
+        const st = document.createElement('style'); st.id = 'osim-css'; st.textContent = CSS; document.head.appendChild(st);
+      }
+      this.root = root;
+      this.body = opts.body || EARTH;
+      this.initial = opts.initial || circular(400, this.body);
+      this.goalDefs = opts.goals || [];
+      this.onGoal = opts.onGoal || (() => {});
+      this.warps = [10, 60, 300, 1200];
+      this.warpIdx = opts.warpIdx ?? 1;
+      this.burnRate = opts.burnRate || 0.1;      // km/s of delta-v per real second held
+      this.fineRate = this.burnRate / 10;
+      this.thrust = 0; this.fine = false; this.shift = false;
+      this.stars = Array.from({ length: 160 }, () => [Math.random(), Math.random(), Math.random()]);
+      this.build();
+      this.reset();
+      this.last = null;
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    build() {
+      const r = this.root;
+      r.classList.add('osim'); r.tabIndex = 0;
+      r.innerHTML = `
+        <div class="osim-stage"><canvas></canvas><div class="osim-hud"></div>
+          <div class="osim-hint">Click here, then hold <b>W/↑</b> prograde · <b>S/↓</b> retrograde · <b>Shift</b> fine · <b>Space</b> pause · <b>[ ]</b> warp. Time freezes while the engine fires.</div>
+          <div class="osim-banner" hidden></div></div>
+        <div class="osim-controls">
+          <button class="burn retro" data-dir="-1">▼ Retrograde</button>
+          <button class="burn pro" data-dir="1">▲ Prograde</button>
+          <label><input type="checkbox" class="fine"> fine</label>
+          <span class="sp"></span>
+          <button data-act="pause">Pause</button>
+          <button data-act="slower" aria-label="Slower">«</button><span class="warp"></span><button data-act="faster" aria-label="Faster">»</button>
+          <button data-act="reset">Reset</button>
+        </div>
+        <ol class="osim-goals"></ol>`;
+      this.canvas = r.querySelector('canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.hud = r.querySelector('.osim-hud');
+      this.banner = r.querySelector('.osim-banner');
+      this.goalsEl = r.querySelector('.osim-goals');
+      this.warpEl = r.querySelector('.warp');
+      this.pauseBtn = r.querySelector('[data-act=pause]');
+      if (!this.goalDefs.length) this.goalsEl.remove();
+
+      r.querySelectorAll('button.burn').forEach(b => {
+        const dir = +b.dataset.dir;
+        const on = e => { e.preventDefault(); this.setThrust(dir); b.setPointerCapture?.(e.pointerId); };
+        const off = () => { if (this.thrust === dir) this.setThrust(0); };
+        b.addEventListener('pointerdown', on);
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, off));
+      });
+      r.querySelector('.fine').addEventListener('change', e => { this.fine = e.target.checked; });
+      r.querySelector('[data-act=pause]').addEventListener('click', () => this.togglePause());
+      r.querySelector('[data-act=slower]').addEventListener('click', () => this.setWarp(-1));
+      r.querySelector('[data-act=faster]').addEventListener('click', () => this.setWarp(1));
+      r.querySelector('[data-act=reset]').addEventListener('click', () => this.reset());
+
+      r.addEventListener('keydown', e => {
+        const k = e.key;
+        if (k === 'Shift') this.shift = true;
+        if (k === 'w' || k === 'W' || k === 'ArrowUp') { e.preventDefault(); this.setThrust(1); }
+        else if (k === 's' || k === 'S' || k === 'ArrowDown') { e.preventDefault(); this.setThrust(-1); }
+        else if (k === ' ') { e.preventDefault(); if (!e.repeat) this.togglePause(); }
+        else if (k === '[' || k === ',') this.setWarp(-1);
+        else if (k === ']' || k === '.') this.setWarp(1);
+        else if (k === 'r' || k === 'R') this.reset();
+      });
+      r.addEventListener('keyup', e => {
+        const k = e.key;
+        if (k === 'Shift') this.shift = false;
+        if (['w', 'W', 'ArrowUp', 's', 'S', 'ArrowDown'].includes(k)) this.setThrust(0);
+      });
+      r.addEventListener('blur', () => { this.setThrust(0); this.shift = false; });
+      r.addEventListener('pointerdown', () => r.focus({ preventScroll: true }));
+    }
+
+    setThrust(d) {
+      this.thrust = d;
+      this.root.querySelectorAll('button.burn').forEach(b => b.classList.toggle('active', +b.dataset.dir === d && d !== 0));
+    }
+    togglePause() { this.paused = !this.paused; this.pauseBtn.textContent = this.paused ? 'Play' : 'Pause'; }
+    setWarp(d) { this.warpIdx = Math.max(0, Math.min(this.warps.length - 1, this.warpIdx + d)); }
+
+    reset() {
+      this.s = { ...this.initial };
+      this.t = 0; this.dvUsed = 0; this.burnCount = 0; this.burning = false;
+      this.crashed = false; this.paused = false; this.pauseBtn.textContent = 'Pause';
+      this.ghost = null; this.trail = []; this.trailT = 0; this.scale = null;
+      this.speedAfterBurn = Math.hypot(this.s.vx, this.s.vy);
+      this.goals = this.goalDefs.map(g => ({ ...g, done: false, noteHtml: '' }));
+      this.banner.hidden = true;
+      this.renderGoals();
+    }
+
+    el() { return elements(this.s, this.body.mu); }
+
+    info() {
+      const el = this.el(), R = this.body.radius;
+      return {
+        el, alt: el.r - R, speed: el.v, peAlt: el.rp - R, apAlt: el.ra - R,
+        dvUsed: this.dvUsed * 1000, burning: this.burning, t: this.t,
+        speedAfterBurn: this.speedAfterBurn, burnCount: this.burnCount, crashed: this.crashed,
+      };
+    }
+
+    step(T) {
+      const mu = this.body.mu, R = this.body.radius, s = this.s;
+      const n = Math.max(1, Math.ceil(T / 2)), dt = T / n;
+      const acc = (x, y) => { const r2 = x * x + y * y, k = -mu / (r2 * Math.sqrt(r2)); return [k * x, k * y]; };
+      let [ax, ay] = acc(s.x, s.y);
+      for (let i = 0; i < n; i++) {
+        s.vx += 0.5 * dt * ax; s.vy += 0.5 * dt * ay;
+        s.x += dt * s.vx; s.y += dt * s.vy;
+        [ax, ay] = acc(s.x, s.y);
+        s.vx += 0.5 * dt * ax; s.vy += 0.5 * dt * ay;
+        this.t += dt;
+        if (Math.hypot(s.x, s.y) < R) { this.crash(); return; }
+        this.trailT += dt;
+        if (this.trailT > 20) { this.trailT = 0; this.trail.push([s.x, s.y]); if (this.trail.length > 900) this.trail.shift(); }
+      }
+    }
+
+    crash() {
+      this.crashed = true; this.setThrust(0);
+      this.showBanner(`Impact. Your periapsis was below the surface of ${this.body.name}. Press Reset to try again.`, true);
+    }
+    showBanner(html, bad) { this.banner.innerHTML = html; this.banner.hidden = false; this.banner.classList.toggle('bad', !!bad); }
+
+    loop(ts) {
+      const dtReal = this.last == null ? 0 : Math.min(0.05, (ts - this.last) / 1000);
+      this.last = ts;
+      if (!this.crashed) {
+        const s = this.s;
+        if (this.thrust) {
+          if (!this.burning) { this.ghost = this.el(); this.burning = true; this.burnCount++; }
+          const v = Math.hypot(s.vx, s.vy);
+          let dv = ((this.fine || this.shift) ? this.fineRate : this.burnRate) * dtReal;
+          if (this.thrust < 0) dv = Math.min(dv, v - 1e-4);
+          if (v > 1e-4 && dv > 0) { s.vx += this.thrust * dv * s.vx / v; s.vy += this.thrust * dv * s.vy / v; this.dvUsed += dv; }
+        } else {
+          if (this.burning) { this.burning = false; this.speedAfterBurn = Math.hypot(s.vx, s.vy); }
+          if (!this.paused) this.step(this.warps[this.warpIdx] * dtReal);
+        }
+      }
+      this.checkGoals();
+      this.draw();
+      this.updateHud();
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    /* ---------- goals ---------- */
+    renderGoals() {
+      if (!this.goalDefs.length) return;
+      const cur = this.goals.findIndex(g => !g.done);
+      this.goalsEl.innerHTML = this.goals.map((g, i) =>
+        `<li class="${g.done ? 'done' : i === cur ? 'current' : ''}">${g.text}${g.noteHtml ? `<span class="note">${g.noteHtml}</span>` : ''}</li>`).join('');
+    }
+    checkGoals() {
+      if (this.crashed) return;
+      const i = this.goals.findIndex(g => !g.done);
+      if (i < 0) return;
+      const g = this.goals[i], info = this.info();
+      if (g.check(info, this)) {
+        g.done = true;
+        g.noteHtml = typeof g.note === 'function' ? g.note(info, this) : (g.note || '');
+        this.renderGoals();
+        this.onGoal(i, info);
+        if (this.goals.every(x => x.done)) this.showBanner('All goals complete. Keep playing: it is a sandbox now.');
+      }
+    }
+
+    /* ---------- drawing ---------- */
+    conicPoints(el, fromCurrent, maxR) {
+      const sgn = el.h >= 0 ? 1 : -1, R = this.body.radius, pts = [];
+      let th0, th1;
+      if (fromCurrent) {
+        th0 = sgn * (Math.atan2(this.s.y, this.s.x) - el.argp);
+        th0 = Math.atan2(Math.sin(th0), Math.cos(th0));
+      } else th0 = el.bound ? 0 : -Math.acos(-1 / el.e) + 1e-3;
+      th1 = el.bound ? th0 + 2 * Math.PI : Math.acos(-1 / el.e) - 1e-3;
+      const N = 480; let impact = null;
+      for (let k = 0; k <= N; k++) {
+        const th = th0 + (th1 - th0) * k / N, den = 1 + el.e * Math.cos(th);
+        if (den <= 0) break;
+        const r = el.p / den;
+        if (r > maxR) break;
+        const ang = el.argp + sgn * th;
+        pts.push([r * Math.cos(ang), r * Math.sin(ang)]);
+        if (fromCurrent && k > 2 && r < R) { impact = pts[pts.length - 1]; break; }
+      }
+      return { pts, impact };
+    }
+
+    draw() {
+      const c = this.canvas, dpr = window.devicePixelRatio || 1;
+      const W = c.clientWidth, H = c.clientHeight;
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      const g = this.ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = '#0a0e1a'; g.fillRect(0, 0, W, H);
+      for (const [sx, sy, b] of this.stars) { g.fillStyle = `rgba(255,255,255,${0.15 + b * 0.45})`; g.fillRect(sx * W, sy * H, b > 0.85 ? 1.6 : 1, b > 0.85 ? 1.6 : 1); }
+
+      const el = this.el(), R = this.body.radius;
+      // Auto-zoom to fit the predicted orbit.
+      let extent = el.bound ? Math.max(el.ra, el.r) * 1.08 : Math.max(el.r * 2.2, R * 3);
+      extent = Math.min(Math.max(extent, R * 1.35), 150000);
+      const target = (Math.min(W, H) / 2 * 0.9) / extent;
+      this.scale = this.scale == null ? target : this.scale + (target - this.scale) * 0.06;
+      const sc = this.scale, cx = W / 2, cy = H / 2;
+      const P = ([x, y]) => [cx + x * sc, cy - y * sc];
+      const maxR = Math.max(W, H) / sc;
+
+      // Planet
+      const pr = R * sc;
+      const grad = g.createRadialGradient(cx - pr * 0.35, cy - pr * 0.35, pr * 0.1, cx, cy, pr);
+      grad.addColorStop(0, '#5aa0e6'); grad.addColorStop(1, '#173a6b');
+      g.beginPath(); g.arc(cx, cy, pr * 1.03, 0, 7); g.fillStyle = 'rgba(110,170,255,.12)'; g.fill();
+      g.beginPath(); g.arc(cx, cy, pr, 0, 7); g.fillStyle = grad; g.fill();
+
+      const line = (pts, style, width, dash) => {
+        if (pts.length < 2) return;
+        g.beginPath(); g.setLineDash(dash || []); g.lineWidth = width; g.strokeStyle = style;
+        pts.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+        g.stroke(); g.setLineDash([]);
+      };
+      line(this.trail, 'rgba(120,200,255,.22)', 1.5);
+      if (this.ghost) line(this.conicPoints(this.ghost, false, maxR).pts, 'rgba(160,170,200,.55)', 1.3, [5, 6]);
+      const pred = this.conicPoints(el, true, maxR);
+      line(pred.pts, this.crashed ? 'rgba(255,120,100,.5)' : '#f6b26b', 2);
+
+      g.font = '11px ' + getComputedStyle(this.root).fontFamily;
+      const marker = (r, th, label, color) => {
+        const sgn = el.h >= 0 ? 1 : -1, ang = el.argp + sgn * th;
+        const [x, y] = P([r * Math.cos(ang), r * Math.sin(ang)]);
+        g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = color; g.fill();
+        const ox = Math.cos(ang) * 14, oy = -Math.sin(ang) * 14;
+        g.fillStyle = color; g.textAlign = ox >= 0 ? 'left' : 'right'; g.textBaseline = 'middle';
+        g.fillText(label, x + ox, y + oy);
+      };
+      if (el.e > 0.003 && !this.crashed) {
+        if (el.rp > R) marker(el.rp, 0, `Pe ${fmt(el.rp - R)} km`, '#9fd3ff');
+        if (el.bound) marker(el.ra, Math.PI, `Ap ${fmt(el.ra - R)} km`, '#ffd29a');
+      }
+      if (pred.impact && !this.crashed) {
+        const [x, y] = P(pred.impact);
+        g.strokeStyle = '#ff6b5a'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke();
+      }
+
+      // Ship
+      const s = this.s, [sx, sy] = P([s.x, s.y]);
+      const ang = Math.atan2(-s.vy, s.vx);
+      g.save(); g.translate(sx, sy); g.rotate(ang);
+      if (this.burning) {
+        const f = 10 + Math.random() * 6;
+        g.beginPath();
+        if (this.thrust > 0) { g.moveTo(-5, -3); g.lineTo(-5 - f, 0); g.lineTo(-5, 3); }
+        else { g.moveTo(7, -3); g.lineTo(7 + f, 0); g.lineTo(7, 3); }
+        g.fillStyle = this.thrust > 0 ? '#ffb04a' : '#7ab8ff'; g.fill();
+      }
+      g.beginPath(); g.moveTo(8, 0); g.lineTo(-5, -5); g.lineTo(-3, 0); g.lineTo(-5, 5); g.closePath();
+      g.fillStyle = this.crashed ? '#ff6b5a' : '#ffffff'; g.fill();
+      g.restore();
+    }
+
+    updateHud() {
+      const i = this.info(), el = i.el, R = this.body.radius;
+      const pe = el.rp < R ? `<span class="warn">${fmt(i.peAlt)} km (below surface!)</span>` : `${fmt(i.peAlt)} km`;
+      const ap = el.bound ? `${fmt(i.apAlt)} km` : '<span class="warn">∞ (escaping)</span>';
+      const row = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
+      this.hud.innerHTML =
+        row('Altitude', `${fmt(i.alt)} km`) +
+        row('Speed', `${fmt(i.speed, 3)} km/s`) +
+        row('Periapsis', pe) +
+        row('Apoapsis', ap) +
+        row('Period', fmtTime(el.period)) +
+        row('Δv used', `${fmt(i.dvUsed)} m/s`) +
+        row('Time', `${fmtTime(this.t)}${this.burning ? ' · <span style="color:#f6b26b">BURN</span>' : this.paused ? ' · paused' : ''}`);
+      this.warpEl.textContent = `×${this.warps[this.warpIdx]}`;
+    }
+  }
+
+  OrbitSim.EARTH = EARTH;
+  OrbitSim.circular = circular;
+  OrbitSim.elements = elements;
+  OrbitSim.hohmannDv = hohmannDv;
+  OrbitSim.fmt = fmt;
+  global.OrbitSim = OrbitSim;
+})(window);
+
+</script>
+<script>/* quiz.js */
+/* quiz.js — reusable quiz widget.
+ *
+ *   new Quiz(rootEl, questions, { mode: 'check' | 'predict' })
+ *
+ * questions: [{ q: 'html', options: ['...', ...], answer: index, explain: 'html' }]
+ *
+ * mode 'check'   – immediate feedback on click, score shown when all are answered.
+ * mode 'predict' – the learner commits to a guess; the truth is shown later by
+ *                  calling quiz.reveal(i) (e.g. when a simulator goal is reached).
+ *
+ * Authoring rule: keep every option the same number of words, and vary the
+ * position of the correct answer. Options are shown in the order given.
+ */
+(function (global) {
+  'use strict';
+
+  const css = `
+  .quiz { margin: 1.5rem 0; }
+  .quiz .q { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1rem; }
+  .quiz .q-num { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; }
+  .quiz .q-text { margin: .2rem 0 .8rem; }
+  .quiz .opts { display: grid; gap: .45rem; }
+  .quiz button.opt {
+    font: inherit; font-size: .95rem; text-align: left; color: var(--ink);
+    background: transparent; border: 1px solid var(--rule); border-radius: 6px;
+    padding: .5rem .75rem; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .quiz button.opt:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz button.opt:disabled { cursor: default; }
+  .quiz button.opt.chosen { border-color: var(--ink-soft); background: var(--note-bg); }
+  .quiz button.opt.right { border-color: var(--good); background: var(--good-soft); }
+  .quiz button.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .quiz .fb { font-size: .9rem; margin-top: .7rem; color: var(--ink-soft); }
+  .quiz .fb:empty { display: none; }
+  .quiz .fb b.ok { color: var(--good); }
+  .quiz .fb b.no { color: var(--bad); }
+  .quiz .score { font-family: var(--mono); font-size: .8rem; color: var(--ink-soft); }
+  `;
+  if (!document.getElementById('quiz-css')) {
+    const s = document.createElement('style'); s.id = 'quiz-css'; s.textContent = css; document.head.appendChild(s);
+  }
+
+  class Quiz {
+    constructor(root, questions, opts = {}) {
+      this.root = root; this.questions = questions; this.mode = opts.mode || 'check';
+      this.label = opts.label || (this.mode === 'predict' ? 'Prediction' : 'Question');
+      this.choices = new Array(questions.length).fill(null);
+      this.revealed = new Array(questions.length).fill(false);
+      this.render();
+    }
+
+    render() {
+      this.root.classList.add('quiz');
+      this.root.innerHTML = '';
+      this.cards = this.questions.map((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'q';
+        card.innerHTML = `<div class="q-num">${this.label} ${i + 1}</div><div class="q-text">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+        const opts = card.querySelector('.opts');
+        q.options.forEach((o, j) => {
+          const b = document.createElement('button');
+          b.className = 'opt'; b.type = 'button'; b.innerHTML = o;
+          b.addEventListener('click', () => this.choose(i, j));
+          opts.appendChild(b);
+        });
+        this.root.appendChild(card);
+        return card;
+      });
+      if (this.mode === 'check') {
+        this.scoreEl = document.createElement('p'); this.scoreEl.className = 'score';
+        this.root.appendChild(this.scoreEl);
+      }
+    }
+
+    choose(i, j) {
+      if (this.choices[i] !== null) return;
+      this.choices[i] = j;
+      const btns = this.cards[i].querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      btns[j].classList.add('chosen');
+      if (this.mode === 'check') this.reveal(i);
+      else this.cards[i].querySelector('.fb').innerHTML = 'Locked in. Now go and test it in the simulator.';
+    }
+
+    reveal(i) {
+      if (this.revealed[i]) return;
+      const q = this.questions[i], j = this.choices[i];
+      const card = this.cards[i];
+      const btns = card.querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      this.revealed[i] = true;
+      btns[q.answer].classList.add('right');
+      let verdict;
+      if (j === null) verdict = '<b>Answer:</b> ';
+      else if (j === q.answer) verdict = '<b class="ok">Correct.</b> ';
+      else { btns[j].classList.add('wrong'); verdict = '<b class="no">Not quite.</b> '; }
+      if (this.mode === 'predict' && j !== null) verdict = (j === q.answer ? '<b class="ok">Your prediction was right.</b> ' : '<b class="no">Your prediction was off. That surprise is worth remembering.</b> ');
+      card.querySelector('.fb').innerHTML = verdict + (q.explain || '');
+      if (this.mode === 'check') this.updateScore();
+    }
+
+    updateScore() {
+      const answered = this.choices.filter(c => c !== null).length;
+      if (answered < this.questions.length) { this.scoreEl.textContent = `${answered} of ${this.questions.length} answered`; return; }
+      const right = this.choices.filter((c, i) => c === this.questions[i].answer).length;
+      this.scoreEl.textContent = `Score: ${right} / ${this.questions.length}. ` +
+        (right === this.questions.length ? 'Come back tomorrow and try again from memory.' : 'Reload the page tomorrow and retry the ones you missed.');
+    }
+  }
+
+  global.Quiz = Quiz;
+})(window);
+
+</script>
+</head>
+<body>
+<main>
+
+<header class="lesson-head">
+  <div class="kicker">Lesson 1 · Orbital mechanics · ~15 minutes</div>
+  <h1>Speed up to go higher, and end up slower</h1>
+  <p class="subtitle">One engine burn, and why it moves the far side of your orbit.</p>
+</header>
+
+<p><b>Your win today:</b> you will move a spacecraft from a 400&nbsp;km orbit to a 2,000&nbsp;km orbit and back, using two burns each way, with the simulator showing your predicted path as you fire. This two-burn move is the same one that later gets you to the Moon.</p>
+
+<h2>The idea</h2>
+
+<p class="margin">NASA puts it this way: the force that makes apples fall “is the same force that makes the planets ‘fall’ around the Sun.” <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-2/">Basics of Space Flight, ch.&nbsp;3</a></p>
+
+<p>A spacecraft in orbit has no engine running. It is <em>falling</em>. It moves sideways so fast that the ground curves away beneath it as quickly as it drops. At 400&nbsp;km up, “fast enough” is about 7.7&nbsp;km/s, and one lap takes about 92 minutes.</p>
+
+<p>So when you fire the engine, you are not steering like a car. You change your speed <em>at one point</em>, and that changes the shape of the whole fall. Most of that change appears on the <b>far side of the orbit</b>, half a lap away. Firing forward at the low point raises the high point. NASA's rule is that “a spacecraft's apoapsis altitude can be raised by increasing the spacecraft's energy at periapsis” (<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">ch.&nbsp;4</a>).</p>
+
+<p class="margin">Kepler's second law says the same thing: a comet is “many times” faster at closest approach than at its farthest point. <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/">ch.&nbsp;3</a></p>
+
+<p>Then the twist. Once you have sped up, you coast <em>uphill</em> against gravity, like a ball thrown upward, and you lose speed as you climb. By the time you reach the high point you are slower than you were before you burned.</p>
+
+<div class="idea">
+  <p>A burn changes the <b>opposite side</b> of your orbit. Height costs speed: higher orbits are slower, and lower orbits are faster.</p>
+</div>
+
+<h3>Five words you need</h3>
+<dl class="terms">
+  <dt>Prograde</dt><dd>Pointing the way you are moving. A prograde burn adds speed.</dd>
+  <dt>Retrograde</dt><dd>Pointing backwards against your motion. A retrograde burn removes speed.</dd>
+  <dt>Periapsis (Pe)</dt><dd>The lowest point of your orbit.</dd>
+  <dt>Apoapsis (Ap)</dt><dd>The highest point, half a lap away from periapsis.</dd>
+  <dt>Δv (“delta-v”)</dt><dd>How much you changed your speed with the engine. It is the fuel budget of spaceflight, measured in m/s.</dd>
+</dl>
+
+<h2>Predict first</h2>
+<p>Before you touch the engine, commit to a guess. A wrong guess you later correct sticks better than an answer you were told.</p>
+<div id="predict"></div>
+
+<h2>Fly it</h2>
+<p>The <span style="color:var(--accent)">solid orange line</span> is where you <em>will</em> go if you stop burning now. The dashed grey line is the orbit you had before your latest burn. Time stops while the engine fires, so you can watch the prediction change at a single point. Turn up the time warp (<kbd>]</kbd> or <b>»</b>) to coast.</p>
+
+<div id="sim"></div>
+
+<p class="margin">Stuck? You are always moving counter-clockwise. The far side of the orbit is directly across the planet from you.</p>
+
+<h2>What just happened</h2>
+<p>You flew a <b>Hohmann transfer</b>: one burn to stretch the orbit into an ellipse that touches the target height, then a second burn at the far end to round it off. NASA uses this same shape to explain how spacecraft travel from Earth to Mars (<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">ch.&nbsp;4</a>). A perfect one from 400&nbsp;km to 2,000&nbsp;km costs <span id="ideal"></span>&nbsp;m/s.</p>
+<p>A trip to the Moon follows the same plan. The first burn raises your apoapsis about 380,000&nbsp;km, out to the Moon's distance. You will get there in <a href="0004-aim-for-the-moon.html">Lesson 4</a>.</p>
+
+<p class="margin">If you want the formula behind the numbers, it is the <a href="https://en.wikipedia.org/wiki/Vis-viva_equation">vis-viva equation</a>: <span class="mono">v² = μ(2/r − 1/a)</span>. You don't need it yet.</p>
+
+<h2>Check yourself</h2>
+<p>Answer from memory, without scrolling up. If an answer is hard to pull up, that effort is what makes it stick.</p>
+<div id="check"></div>
+
+<div class="box source">
+  <h3>Primary source</h3>
+  <p><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/">NASA, <i>Basics of Space Flight</i>, Chapter 4: Trajectories</a>. Read the “Hohmann Transfer Orbits” section, about 5 minutes. It uses Mars instead of a higher Earth orbit, but it is the same pair of burns you just flew. For more background, read <a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter3-3/">Chapter 3, page 3</a> on Kepler's laws.</p>
+</div>
+
+<div class="box ask">
+  <h3>Ask your teacher</h3>
+  <p>I'm the agent in your terminal, so ask me anything that didn't click. Some good questions to ask:</p>
+  <ul>
+    <li>“Why does the burn change the <em>far</em> side and not the side I'm on?”</li>
+    <li>“Where did the extra energy go if I ended up slower?”</li>
+    <li>“What happens if I burn sideways instead of prograde?”</li>
+  </ul>
+  <p>Tell me how the challenge went, too: your Δv and anything that surprised you. That tells me whether to adjust the lessons that follow.</p>
+</div>
+
+<nav class="course">
+  <span>← Start of course</span>
+  <span>Reference: Orbit rules</span>
+  <a href="0002-to-catch-up-slow-down.html">Lesson 2: To catch up, slow down →</a>
+</nav>
+
+</main>
+
+<script>
+const fmt = OrbitSim.fmt;
+const near = (x, target, tol) => Math.abs(x - target) <= tol;
+const START_SPEED = Math.sqrt(OrbitSim.EARTH.mu / (OrbitSim.EARTH.radius + 400));
+const IDEAL = OrbitSim.hohmannDv(400, 2000);
+document.getElementById('ideal').textContent = fmt(IDEAL);
+
+const predict = new Quiz(document.getElementById('predict'), [
+  {
+    q: 'You are in a circular orbit at 400 km. You burn <b>prograde</b> for a moment. Which part of your orbit rises the most?',
+    options: ['The point where you burned', 'The point opposite your ship', 'Every point rises the same'],
+    answer: 1,
+    explain: 'The point where you burned stays at the same height, and the point half a lap away rises. Your circle stretches into an ellipse.'
+  },
+  {
+    q: 'After two prograde burns you are in a circular orbit at 2,000 km. Compared with your starting speed of 7.67 km/s, you are now moving…',
+    options: ['Faster than where you started', 'Exactly the same as before', 'Slower than where you started'],
+    answer: 2,
+    explain: 'Slower, at about 6.90 km/s. You sped up twice, but each time you coasted uphill and gravity took more speed back than you added.'
+  }
+], { mode: 'predict' });
+
+new OrbitSim(document.getElementById('sim'), {
+  initial: OrbitSim.circular(400),
+  goals: [
+    {
+      text: 'Hold <b>Prograde</b> until <b>Apoapsis</b> reads 2,000 km (±50), then let go. Use <i>fine</i> or Shift to adjust it precisely.',
+      check: i => !i.burning && near(i.apAlt, 2000, 50) && near(i.peAlt, 400, 60),
+      note: i => `Your periapsis is still ${fmt(i.peAlt)} km, but the far side rose by about 1,600 km.`
+    },
+    {
+      text: 'Coast: turn up the time warp until your ship reaches the apoapsis.',
+      check: i => !i.burning && i.el.bound && i.apAlt > 1500 && i.alt > i.apAlt - 25,
+      note: i => `Speed here is ${fmt(i.speed, 2)} km/s. Right after your burn it was ${fmt(i.speedAfterBurn, 2)} km/s. You paid for the climb with speed.`
+    },
+    {
+      text: 'At the apoapsis, burn <b>prograde</b> again to lift the <i>other</i> side. Make <b>both</b> Pe and Ap 2,000 km (±50).',
+      check: i => !i.burning && near(i.apAlt, 2000, 50) && near(i.peAlt, 2000, 50),
+      note: i => `You are now moving <b>${fmt(i.speed, 2)} km/s</b>, and you started at ${fmt(START_SPEED, 2)} km/s. You sped up twice and ended up slower. Δv spent: ${fmt(i.dvUsed)} m/s (a perfect transfer costs ${fmt(IDEAL)} m/s).`
+    },
+    {
+      text: '<b>Challenge:</b> get back down to a 400 km circular orbit (Pe and Ap both 400 ±50). Work out where to burn and which way.',
+      check: i => !i.burning && near(i.apAlt, 400, 50) && near(i.peAlt, 400, 50),
+      note: i => `Speed: <b>${fmt(i.speed, 2)} km/s</b>. Every burn slowed you down, and you ended up faster. Total Δv: ${fmt(i.dvUsed)} m/s, and the ideal round trip is ${fmt(2 * IDEAL)} m/s.`
+    }
+  ],
+  onGoal: (n) => { if (n === 0) predict.reveal(0); if (n === 2) predict.reveal(1); }
+});
+
+new Quiz(document.getElementById('check'), [
+  {
+    q: 'You burn prograde at periapsis. What changes most?',
+    options: ['Periapsis rises; apoapsis stays put', 'Apoapsis rises; periapsis stays put', 'Both rise by equal amounts', 'Only your current speed changes'],
+    answer: 1,
+    explain: 'A burn changes the opposite side of the orbit. Apoapsis is half a lap from periapsis, so apoapsis is what rises.'
+  },
+  {
+    q: 'You want to <b>lower your periapsis</b>. Where do you burn, and which way?',
+    options: ['Prograde at apoapsis', 'Prograde at periapsis', 'Retrograde at periapsis', 'Retrograde at apoapsis'],
+    answer: 3,
+    explain: 'To lower a point, burn retrograde on the opposite side of the orbit from it. Periapsis is opposite apoapsis, so you burn retrograde at apoapsis. This is also how a spacecraft begins coming down to land.'
+  },
+  {
+    q: 'Compared with a satellite in a 400 km circular orbit, one in a 2,000 km circular orbit moves…',
+    options: ['Faster, with a longer period', 'Faster, with a shorter period', 'Slower, with a longer period', 'Slower, with a shorter period'],
+    answer: 2,
+    explain: 'Slower (about 6.90 km/s compared with 7.67 km/s) and with a longer lap (about 127 minutes compared with 92). Higher orbits are slower.'
+  },
+  {
+    q: 'On a transfer, why does the ship arrive at apoapsis slower than it left periapsis?',
+    options: ['It traded speed for height', 'Earth’s air slowed it down', 'Its engine fired in reverse', 'Space has a little friction'],
+    answer: 0,
+    explain: 'Coasting upward against gravity turns speed into height, the same way a thrown ball slows as it rises.'
+  },
+  {
+    q: 'You are in a circular orbit and burn <b>retrograde</b>. Half an orbit later you are…',
+    options: ['Higher and moving slower', 'Lower and moving faster', 'Higher and moving faster', 'Lower and moving slower'],
+    answer: 1,
+    explain: 'The far side drops, and as you fall toward it you pick up speed. You slow down in order to speed up, which is the reverse of today’s lesson.'
+  }
+]);
+</script>
+</body>
+</html>

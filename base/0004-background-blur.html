@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background Blur</title>
+<style>/* course.css */
+/* Shared course stylesheet: every lesson and reference doc links this. */
+:root {
+  --bg: #fdfcf7;
+  --surface: #f4f1e8;
+  --surface-2: #ebe6d8;
+  --ink: #1d1b16;
+  --ink-soft: #57524a;
+  --rule: #d9d3c3;
+  --accent: #b8432f;      /* warm red: shutter / emphasis */
+  --accent-soft: #f3ddd6;
+  --good: #2f7a4b;
+  --good-soft: #dcefe2;
+  --warn: #a86b10;
+  --warn-soft: #f6e7c8;
+  --bad: #b23a3a;
+  --bad-soft: #f6dada;
+  --c-aperture: #2f6fa8;
+  --c-shutter: #b8432f;
+  --c-iso: #7a4fa0;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16150f; --surface: #201e17; --surface-2: #2b2820; --ink: #ece7da; --ink-soft: #a8a191;
+    --rule: #3a362b; --accent: #e07a62; --accent-soft: #3b231c; --good: #6cc08a; --good-soft: #1c3324;
+    --warn: #e0a64a; --warn-soft: #3a2d14; --bad: #e57d7d; --bad-soft: #3d1f1f;
+    --c-aperture: #6fa8dc; --c-shutter: #e07a62; --c-iso: #b38ad6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16150f; --surface: #201e17; --surface-2: #2b2820; --ink: #ece7da; --ink-soft: #a8a191;
+  --rule: #3a362b; --accent: #e07a62; --accent-soft: #3b231c; --good: #6cc08a; --good-soft: #1c3324;
+  --warn: #e0a64a; --warn-soft: #3a2d14; --bad: #e57d7d; --bad-soft: #3d1f1f;
+  --c-aperture: #6fa8dc; --c-shutter: #e07a62; --c-iso: #b38ad6; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); font-size: 19px; line-height: 1.6;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 96px; }
+.wide { max-width: 980px; margin-left: auto; margin-right: auto; }
+
+/* Header */
+.kicker { font-family: var(--sans); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 8px; }
+.kicker a { color: inherit; }
+h1 { font-weight: 400; font-size: 2.3rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 0 0 28px; }
+h2 { font-weight: 400; font-size: 1.55rem; margin: 56px 0 10px; border-top: 1px solid var(--rule); padding-top: 28px; }
+h3 { font-family: var(--sans); font-size: 1rem; font-weight: 650; margin: 28px 0 6px; }
+p { margin: 0 0 16px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+strong { font-weight: 650; }
+.muted { color: var(--ink-soft); }
+.small { font-size: .85rem; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+
+/* Citations: small superscript links */
+sup.cite { font-family: var(--sans); font-size: .62em; line-height: 0; }
+sup.cite a { text-decoration: none; padding: 0 1px; }
+
+/* Setting labels, colour-coded consistently across lessons */
+.t-aperture { color: var(--c-aperture); font-weight: 650; }
+.t-shutter { color: var(--c-shutter); font-weight: 650; }
+.t-iso { color: var(--c-iso); font-weight: 650; }
+
+/* Callouts */
+.goal, .aside, .ask {
+  font-family: var(--sans); font-size: .95rem; line-height: 1.55;
+  border-radius: 10px; padding: 16px 18px; margin: 24px 0;
+}
+.goal { background: var(--surface); border-left: 4px solid var(--accent); }
+.aside { background: var(--surface); }
+.ask { background: var(--good-soft); }
+.goal p:last-child, .aside p:last-child, .ask p:last-child { margin-bottom: 0; }
+.goal > strong:first-child, .aside > strong:first-child { display: block; margin-bottom: 4px; }
+
+/* Three-up cards */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 8px; font-family: var(--sans); font-size: .9rem; line-height: 1.45; }
+.trio > div { background: var(--surface); border-radius: 10px; padding: 14px; border-top: 4px solid var(--rule); }
+.trio .ap { border-top-color: var(--c-aperture); }
+.trio .sh { border-top-color: var(--c-shutter); }
+.trio .is { border-top-color: var(--c-iso); }
+.trio h3 { margin: 0 0 6px; }
+.trio p { margin: 0 0 6px; }
+@media (max-width: 640px) { .trio { grid-template-columns: 1fr; } }
+
+/* Ordered recipe */
+ol.recipe { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+ol.recipe > li { counter-increment: step; position: relative; padding: 4px 0 14px 48px; }
+ol.recipe > li::before {
+  content: counter(step); position: absolute; left: 0; top: 2px;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--bg);
+  font-family: var(--sans); font-weight: 700; font-size: 15px; display: grid; place-items: center;
+}
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .9rem; margin: 12px 0 20px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 650; color: var(--ink-soft); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.table-scroll { overflow-x: auto; }
+
+/* Buttons */
+.btn {
+  font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 8px 14px;
+}
+.btn:hover { border-color: var(--ink-soft); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Footer nav */
+.lesson-nav { display: flex; justify-content: space-between; gap: 12px; font-family: var(--sans); font-size: .9rem; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+
+/* Print */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  main { padding: 0; max-width: none; }
+  .no-print, .xsim, .quiz { display: none !important; }
+  h2 { break-after: avoid; }
+  a { color: #000; }
+}
+
+</style>
+<style>/* exposure-sim.css */
+/* Exposure simulator component. Pairs with exposure-sim.js. */
+.xsim { font-family: var(--sans); background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; margin: 24px 0; }
+.xsim-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+.xsim-bar .lbl { color: var(--ink-soft); margin-right: 4px; }
+.xsim-seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.xsim-seg button { font: inherit; font-size: 13px; padding: 6px 10px; border: 0; background: var(--bg); color: var(--ink); cursor: pointer; border-right: 1px solid var(--rule); }
+.xsim-seg button:last-child { border-right: 0; }
+.xsim-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.xsim-seg button:disabled { opacity: .5; cursor: default; }
+
+.xsim-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #000; }
+.xsim-photo { position: absolute; inset: 0; }
+.xsim-photo canvas { position: absolute; display: block; }
+.xsim-photo .bg { inset: -5%; width: 110%; height: 110%; }
+.xsim-photo .subj, .xsim-photo .grain { inset: 0; width: 100%; height: 100%; }
+.xsim-photo .grain { mix-blend-mode: overlay; pointer-events: none; }
+.xsim-badge { position: absolute; left: 10px; top: 10px; font-family: var(--mono); font-size: 12px; color: #fff; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 6px; letter-spacing: .02em; }
+
+/* Meter: like the scale in a camera's viewfinder */
+.xsim-meter { margin: 12px 4px 4px; }
+.xsim-meter .scale { position: relative; height: 34px; }
+.xsim-meter .line { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--rule); }
+.xsim-meter .tick { position: absolute; top: 4px; width: 2px; height: 14px; background: var(--ink-soft); transform: translateX(-1px); }
+.xsim-meter .tick.zero { height: 18px; top: 2px; background: var(--ink); }
+.xsim-meter .num { position: absolute; top: 18px; font-size: 11px; color: var(--ink-soft); transform: translateX(-50%); font-family: var(--mono); }
+.xsim-meter .needle { position: absolute; top: 0; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--accent); transform: translateX(-7px); transition: left .15s ease; }
+.xsim-meter .cap { font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+
+.xsim-controls { display: grid; gap: 4px; margin-top: 10px; }
+.xsim-row { display: grid; grid-template-columns: 112px 92px 1fr; gap: 4px 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--rule); }
+.xsim-row .name { font-weight: 650; font-size: 14px; }
+.xsim-row .val { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.xsim-row .hint { grid-column: 3; font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; gap: 8px; }
+.xsim-row input[type=range] { width: 100%; margin: 0; height: 28px; }
+.xsim-row.ap .name, .xsim-row.ap .val { color: var(--c-aperture); }
+.xsim-row.sh .name, .xsim-row.sh .val { color: var(--c-shutter); }
+.xsim-row.is .name, .xsim-row.is .val { color: var(--c-iso); }
+.xsim-row.ap input { accent-color: var(--c-aperture); }
+.xsim-row.sh input { accent-color: var(--c-shutter); }
+.xsim-row.is input { accent-color: var(--c-iso); }
+.xsim-row input:disabled { opacity: .4; }
+@media (max-width: 560px) {
+  .xsim-row { grid-template-columns: 1fr auto; }
+  .xsim-row input[type=range], .xsim-row .hint { grid-column: 1 / -1; }
+}
+
+.xsim-readout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.xsim-chip { background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.3; }
+.xsim-chip .k { color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.xsim-chip .v { font-weight: 650; margin-top: 2px; }
+.xsim-chip.good { border-color: var(--good); background: var(--good-soft); }
+.xsim-chip.warn { border-color: var(--warn); background: var(--warn-soft); }
+.xsim-chip.bad { border-color: var(--bad); background: var(--bad-soft); }
+@media (max-width: 640px) { .xsim-readout { grid-template-columns: repeat(2, 1fr); } }
+
+/* Missions panel (optional, lesson-driven) */
+.xmission { font-family: var(--sans); background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
+.xmission .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.xmission .tabs button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+.xmission .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.xmission .tabs button.done::after { content: " ✓"; color: var(--good); font-weight: 700; }
+.xmission .tabs button[aria-pressed="true"].done::after { color: inherit; }
+.xmission .brief { margin: 0 0 8px; }
+.xmission ul { list-style: none; padding: 0; margin: 0; }
+.xmission li { padding: 3px 0 3px 26px; position: relative; }
+.xmission li::before { content: "○"; position: absolute; left: 4px; color: var(--ink-soft); }
+.xmission li.ok::before { content: "✓"; color: var(--good); font-weight: 700; }
+.xmission li.ok { color: var(--good); }
+.xmission .win { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--good-soft); color: var(--good); font-weight: 650; }
+.xmission .note { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft); font-size: 13px; }
+.xmission details { margin-top: 8px; font-size: 13px; color: var(--ink-soft); }
+.xmission summary { cursor: pointer; }
+.xsim-row.ec .name, .xsim-row.ec .val { color: var(--ink); }
+.xsim-row.ec input { accent-color: var(--ink-soft); }
+.xsim-row[hidden], .xsim [hidden] { display: none !important; }
+.xsim.compact { padding: 8px; }
+
+/* DofSim extras (dof-sim.js) */
+.dsim-diagram { margin: 10px 2px 0; }
+.dsim-diagram svg { width: 100%; height: 54px; display: block; overflow: visible; }
+.dsim-diagram .ground { stroke: var(--rule); stroke-width: 2; }
+.dsim-diagram .cam rect { fill: var(--ink); }
+.dsim-diagram .kid circle { fill: var(--accent); }
+.dsim-diagram .kid line { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.dsim-diagram .wall { fill: var(--good); opacity: .7; }
+.dsim-diagram text { font: 11px var(--sans); fill: var(--ink-soft); text-anchor: middle; }
+.dsim-portrait { font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.xsim-row.zm .name, .xsim-row.zm .val, .xsim-row.ds .name, .xsim-row.ds .val, .xsim-row.bgd .name, .xsim-row.bgd .val { color: var(--ink); }
+.xsim-row.zm input, .xsim-row.ds input, .xsim-row.bgd input { accent-color: var(--good); }
+
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker"><span>Course</span> · Lesson 4 · <span>Background blur sheet</span></p>
+  <h1>Background blur</h1>
+  <p class="subtitle">Aperture is only one of five levers. Even with a kit lens or a phone, you can make a background melt away.</p>
+
+  <div class="goal">
+    <strong>Your win for today</strong>
+    <p>Get a very blurry background with whatever you're holding: a kit lens, a fast prime or a phone, while keeping the face sharp.</p>
+  </div>
+
+  <h2>Warm-up</h2>
+  <div id="warmup"></div>
+
+  <h2>The five levers</h2>
+  <p>How blurry the background looks depends on more than the f-number:<sup class="cite"><a href="https://www.bhphotovideo.com/explora/photography/tips-and-solutions/depth-field-part-1">1</a></sup><sup class="cite"><a href="https://www.slrlounge.com/four-factors-affect-depth-field/">2</a></sup></p>
+  <ol class="recipe">
+    <li><span class="t-aperture">Wider aperture</span> (smaller f-number). You know this one.</li>
+    <li><strong>Get closer</strong> to your subject. The closer you focus, the shallower the sharp zone.</li>
+    <li><strong>Move the subject away from the background.</strong> A kid pressed against a hedge keeps the hedge sharp. Ask them to step 5 metres forward.</li>
+    <li><strong>Zoom in</strong> (a longer focal length), then step back to frame them the same way. This also enlarges the background, which makes the blur more obvious.</li>
+    <li><strong>A bigger sensor.</strong> A full-frame camera blurs more than an APS-C camera, which blurs far more than a phone, at the same framing and f-number.</li>
+  </ol>
+  <p>Levers 2 to 4 are free: they cost no light, no grain and no motion blur. Use them first.</p>
+
+  <div class="aside">
+    <strong>Your kit lens's aperture changes when you zoom</strong>
+    <p>A lens labelled <em>18–55mm f/3.5–5.6</em> opens to f/3.5 when zoomed out, but only to f/5.6 when zoomed in. Zooming in still usually wins for background blur, because the longer focal length matters more than the third of a stop you lose. The simulator models this.</p>
+  </div>
+
+  <h2>Simulator: blur with what you've got</h2>
+  <p>In this simulator, every slider moves toward <strong>more background blur</strong> on the right. The strip under the photo shows you, the kid and the background from the side. The blur is calculated with the standard lens formula. The scene itself is a cartoon.</p>
+  <div class="wide no-print">
+    <div id="missions"></div>
+    <div id="dof"></div>
+  </div>
+
+  <h2>Too much of a good thing</h2>
+  <p>The <strong>sharp zone</strong> (depth of field) shrinks along with the background. At f/1.4 and close up, it can be just a few centimetres deep: one eye sharp and the other soft, or the nose sharp and the eyes not.<sup class="cite"><a href="https://www.bhphotovideo.com/explora/photography/tips-and-solutions/focus-on-the-eyes-for-powerful-portraits">3</a></sup> Two habits help:</p>
+  <ul>
+    <li><strong>Focus on the nearest eye.</strong> Put your focus point there, or use eye-detection autofocus if your camera has it.</li>
+    <li><strong>Don't automatically use the widest aperture.</strong> f/2.8 to f/4 at a sensible distance often blurs the background enough while keeping the whole face sharp.<sup class="cite"><a href="https://www.bhphotovideo.com/explora/node/103941">4</a></sup></li>
+  </ul>
+  <p>That updates the lesson 1 recipe: step 1 becomes "open the aperture wide, but not so wide that the face goes soft".</p>
+
+  <div class="aside" id="phone">
+    <strong>On a phone: Portrait mode</strong>
+    <p>A phone's small sensor and fixed aperture give very little natural blur, unless you get very close (lever 2) with the background far away (lever 3). <strong>Portrait mode</strong> fakes it with software: it estimates depth and blurs everything it thinks is background. It looks great most of the time, but check the edges, especially hair, glasses and fingers, where it can smudge.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <div id="quiz"></div>
+
+  <h2>Read next</h2>
+  <p><strong>Primary source:</strong> <a href="https://www.bhphotovideo.com/explora/photography/tips-and-solutions/depth-field-part-1">B&amp;H Explora, "Depth of Field, Part I: The Basics"</a>. For faces, read <a href="https://www.bhphotovideo.com/explora/photography/tips-and-solutions/focus-on-the-eyes-for-powerful-portraits">"Focus on the Eyes for Powerful Portraits"</a>.</p>
+  <div class="ask"><p><strong>Questions?</strong> Ask me. Tell me your lens (it's printed on the barrel, e.g. "18–55mm f/3.5–5.6") and I'll work out its best blur setup.</p></div>
+
+  <nav class="lesson-nav">
+    <a href="0003-freezing-motion.html">← Lesson 3: Freezing motion</a>
+    <a href="0005-low-light.html">Lesson 5: Low light →</a>
+  </nav>
+</main>
+
+<script>/* exposure-sim.js */
+/*
+ * ExposureSim: a reusable exposure-triangle simulator.
+ *
+ *   const sim = ExposureSim.mount(element, {
+ *     scene: 'shade',        // 'sun' | 'shade' | 'indoor' | 'dusk'
+ *     subject: 'run',        // 'run' | 'walk' | 'still'
+ *     aperture: 1.4..22, shutter: '1/125' | 0.008, iso: 100..25600,
+ *     phone: false,          // fixed aperture + small-sensor depth of field
+ *     handheld: true         // slow shutter adds camera shake
+ *   });
+ *   sim.onChange(state => …);   sim.set({ scene: 'sun', iso: 100 });   sim.state
+ *
+ * Convention: every slider moves toward MORE LIGHT on the right.
+ * Requires exposure-sim.css (and course.css tokens).
+ */
+(function () {
+  'use strict';
+
+  const APERTURES = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22];
+  const SHUTTERS = ['1"', '1/2', '1/4', '1/8', '1/15', '1/30', '1/60', '1/125', '1/250', '1/500', '1/1000', '1/2000', '1/4000'];
+  const ISOS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600];
+  const SCENES = {
+    sun:    { label: 'Bright sun', ev: 15, look: 'park' },
+    shade:  { label: 'Shade',      ev: 12, look: 'park-shade' },
+    indoor: { label: 'Indoors',    ev: 8,  look: 'room' },
+    dusk:   { label: 'Dusk',       ev: 6,  look: 'park-dusk' },
+    // Bright white scenes fool the meter: it reads "0" when the photo is really ~1.5 stops too dark.
+    snow:   { label: 'Snow, dull day', ev: 8, look: 'snow', meterBias: 1.5 }
+  };
+  const DEFAULT_SCENES = ['sun', 'shade', 'indoor', 'dusk'];
+  const SUBJECTS = {
+    run:   { label: 'Running', speed: 400 },  // px of a 960px frame per second
+    walk:  { label: 'Walking', speed: 110 },
+    still: { label: 'Still',   speed: 0 }
+  };
+  const PHONE = { aperture: 1.8, blurEquivalentF: 9 }; // small sensor: f/1.8 blurs like ~f/9 on a full-size camera
+  const W = 960, H = 540;
+
+  // ---------- exposure maths ----------
+  // One slider notch = one stop = double or half the light.
+  const apertureStops = f => 1 + 2 * Math.log2(f / 1.4);      // f/1.4 → 1, f/2 → 2, … f/22 → 9
+  function evaluate(s) {
+    const f = s.phone ? PHONE.aperture : APERTURES[s.ap];
+    const shutterStops = s.sh;                                  // 1" → 0, 1/2 → 1, … 1/4000 → 12
+    const seconds = Math.pow(2, -s.sh);
+    const scene = SCENES[s.scene], bias = scene.meterBias || 0;
+    const base = scene.ev - apertureStops(f) - shutterStops;    // true offset at ISO 100
+    // Auto ISO: the camera picks the ISO that puts the meter at the compensation value.
+    const isoStops = s.autoIso ? Math.max(0, Math.min(8, (s.comp || 0) - base - bias)) : s.iso;
+    const offset = base + isoStops;                             // true brightness error; + = too bright
+    const meter = offset + bias;                                // what the camera's meter shows
+    const blurF = s.phone ? PHONE.blurEquivalentF : f;
+    const motionPx = SUBJECTS[s.subject].speed * seconds;
+    const shakePx = s.handheld && s.sh < 6 ? (6 - s.sh) : 0;   // slower than ~1/60 handheld
+    const isoVal = niceIso(100 * Math.pow(2, isoStops));
+    const st = {
+      scene: s.scene, subject: s.subject, phone: s.phone, handheld: s.handheld,
+      aperture: f, apertureLabel: 'f/' + f, shutter: seconds, shutterLabel: SHUTTERS[s.sh], iso: isoVal,
+      offset: Math.round(offset * 100) / 100, meter: Math.round(meter * 100) / 100, isoStops, autoIso: !!s.autoIso, comp: s.comp || 0,
+      motionPx, shakePx, blurF,
+      brightness: Math.abs(offset) <= 0.5 ? 'correct' : offset < 0 ? (offset < -1.5 ? 'very dark' : 'dark') : (offset > 1.5 ? 'very bright' : 'bright'),
+      background: blurF <= 2.8 ? 'very blurry' : blurF <= 5.6 ? 'soft' : 'sharp',
+      // Any hand shake counts against "frozen": the whole frame softens.
+      motion: (motionPx + shakePx) <= 1.2 && !shakePx ? 'frozen' : (motionPx + shakePx) <= 3 ? 'slight blur' : 'blurry',
+      grain: isoVal <= 400 ? 'clean' : isoVal <= 1600 ? 'some grain' : 'heavy grain'
+    };
+    return st;
+  }
+
+  function niceIso(v) {
+    const exact = ISOS.find(x => Math.abs(x - v) / x < 0.03);
+    if (exact) return exact;
+    return v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100;
+  }
+
+  // ---------- tiny seeded random ----------
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- background painting ----------
+  function paintBackground(ctx, look) {
+    const r = rng(7);
+    ctx.save();
+    ctx.translate(W * 0.05, H * 0.05);           // canvas is 110% of the frame
+    const X0 = -W * 0.05, X1 = W * 1.05, Y0 = -H * 0.05, Y1 = H * 1.05;
+    if (look === 'room') { paintRoom(ctx, r, X0, X1, Y0, Y1); ctx.restore(); return; }
+
+    const dusk = look === 'park-dusk', shade = look === 'park-shade', snow = look === 'snow';
+    // sky
+    const sky = ctx.createLinearGradient(0, Y0, 0, 330);
+    if (dusk) { sky.addColorStop(0, '#2c2f63'); sky.addColorStop(.6, '#9a5b7a'); sky.addColorStop(1, '#f0a06a'); }
+    else if (shade) { sky.addColorStop(0, '#8db3d6'); sky.addColorStop(1, '#dbe7ee'); }
+    else if (snow) { sky.addColorStop(0, '#9cc4ea'); sky.addColorStop(1, '#eef5fb'); }
+    else { sky.addColorStop(0, '#5fa3e6'); sky.addColorStop(1, '#d6ecfa'); }
+    ctx.fillStyle = sky; ctx.fillRect(X0, Y0, X1 - X0, 360 - Y0);
+    // far hills
+    ctx.fillStyle = dusk ? '#4b3f5c' : shade ? '#87a493' : snow ? '#e6edf4' : '#8fb88a';
+    ctx.beginPath(); ctx.moveTo(X0, 330);
+    for (let x = X0; x <= X1; x += 20) ctx.lineTo(x, 290 + Math.sin(x / 90) * 18 + Math.sin(x / 37) * 7);
+    ctx.lineTo(X1, 360); ctx.lineTo(X0, 360); ctx.fill();
+    // buildings far away
+    for (let i = 0; i < 9; i++) {
+      const bx = X0 + 40 + i * 120 + r() * 40, bw = 50 + r() * 40, bh = 40 + r() * 70;
+      ctx.fillStyle = dusk ? '#3a3350' : shade ? '#a3aeb5' : '#b9c4cc';
+      ctx.fillRect(bx, 320 - bh, bw, bh + 20);
+      for (let wy = 320 - bh + 8; wy < 320; wy += 14) for (let wx = bx + 6; wx < bx + bw - 8; wx += 12) {
+        ctx.fillStyle = dusk ? (r() > .45 ? '#ffd889' : '#2b2640') : '#8794a0';
+        ctx.fillRect(wx, wy, 6, 8);
+      }
+    }
+    // trees
+    for (let i = 0; i < 11; i++) {
+      const tx = X0 + i * 100 + r() * 50, ty = 330 + r() * 20, s = 0.8 + r() * 0.6;
+      ctx.fillStyle = dusk ? '#2a2420' : '#5b4630';
+      ctx.fillRect(tx - 6 * s, ty - 40 * s, 12 * s, 60 * s);
+      const greens = dusk ? ['#24302a', '#2e3b31', '#36463a'] : shade ? ['#3e6b45', '#4d7d50', '#5d8c58'] : snow ? ['#2f5a44', '#f4f8fc', '#3d6b52'] : ['#3f7a3a', '#549046', '#69a653'];
+      for (let k = 0; k < 9; k++) {
+        ctx.fillStyle = greens[k % 3];
+        ctx.beginPath();
+        ctx.arc(tx + (r() - .5) * 70 * s, ty - 70 * s + (r() - .5) * 50 * s, (22 + r() * 16) * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // grass
+    const g = ctx.createLinearGradient(0, 350, 0, Y1);
+    if (dusk) { g.addColorStop(0, '#3a4a33'); g.addColorStop(1, '#1f2a1b'); }
+    else if (shade) { g.addColorStop(0, '#6b9257'); g.addColorStop(1, '#41693a'); }
+    else if (snow) { g.addColorStop(0, '#f6f9fc'); g.addColorStop(1, '#dfe7f0'); }
+    else { g.addColorStop(0, '#86b55a'); g.addColorStop(1, '#4e8334'); }
+    ctx.fillStyle = g; ctx.fillRect(X0, 350, X1 - X0, Y1 - 350);
+    // fence
+    ctx.strokeStyle = dusk ? '#5a4a3a' : snow ? '#6b5440' : '#e8e2d4'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(X0, 372); ctx.lineTo(X1, 372); ctx.moveTo(X0, 390); ctx.lineTo(X1, 390); ctx.stroke();
+    ctx.lineWidth = 6;
+    for (let x = X0; x < X1; x += 34) { ctx.beginPath(); ctx.moveTo(x, 362); ctx.lineTo(x, 402); ctx.stroke(); }
+    // flowers (fine detail that shows blur)
+    for (let i = 0; i < 260; i++) {
+      ctx.fillStyle = snow ? ['#cfdae6', '#ffffff', '#b8c7d8', '#ffffff'][i % 4] : ['#f5d547', '#ffffff', '#e86a8a', '#b98ae0'][i % 4];
+      ctx.globalAlpha = dusk ? .35 : .9;
+      ctx.beginPath(); ctx.arc(X0 + r() * (X1 - X0), 405 + r() * 30, 2 + r() * 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // path (where the subject runs)
+    ctx.fillStyle = dusk ? '#5c5048' : shade ? '#bfae92' : snow ? '#e9eef4' : '#d8c4a0';
+    ctx.beginPath(); ctx.moveTo(X0, 455); ctx.lineTo(X1, 445); ctx.lineTo(X1, 520); ctx.lineTo(X0, 530); ctx.fill();
+    // string lights: bright points become soft discs when blurred
+    paintLights(ctx, X0, X1, 70, 120, dusk ? 1 : 0.55);
+    ctx.restore();
+  }
+
+  function paintLights(ctx, X0, X1, yTop, sag, strength) {
+    ctx.strokeStyle = 'rgba(40,30,20,.6)'; ctx.lineWidth = 2;
+    for (let span = X0; span < X1; span += 360) {
+      ctx.beginPath();
+      for (let x = 0; x <= 360; x += 10) {
+        const y = yTop + sag * Math.sin(Math.PI * x / 360);
+        x === 0 ? ctx.moveTo(span + x, y) : ctx.lineTo(span + x, y);
+      }
+      ctx.stroke();
+      for (let x = 15; x < 360; x += 30) {
+        const y = yTop + sag * Math.sin(Math.PI * x / 360) + 8;
+        const glow = ctx.createRadialGradient(span + x, y, 0, span + x, y, 18);
+        glow.addColorStop(0, `rgba(255,230,160,${.9 * strength})`); glow.addColorStop(1, 'rgba(255,200,100,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(span + x, y, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(255,244,210,${Math.min(1, strength + .3)})`;
+        ctx.beginPath(); ctx.arc(span + x, y, 6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function paintRoom(ctx, r, X0, X1, Y0, Y1) {
+    const wall = ctx.createLinearGradient(0, Y0, 0, 420);
+    wall.addColorStop(0, '#d9c2a0'); wall.addColorStop(1, '#ead9bf');
+    ctx.fillStyle = wall; ctx.fillRect(X0, Y0, X1 - X0, 430 - Y0);
+    // window at dusk
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(60, 80, 230, 250);
+    const win = ctx.createLinearGradient(0, 92, 0, 318);
+    win.addColorStop(0, '#2d3a6a'); win.addColorStop(1, '#c97b5b');
+    ctx.fillStyle = win; ctx.fillRect(72, 92, 206, 226);
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(172, 92, 6, 226); ctx.fillRect(72, 200, 206, 6);
+    // picture frames
+    const frames = [[360, 110, 120, 90, '#3f6e8c'], [500, 90, 90, 120, '#b85c3c'], [610, 130, 110, 80, '#5e8c4a']];
+    frames.forEach(([x, y, w, h, c]) => {
+      ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
+      ctx.fillStyle = c; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(x + w * .65, y + h * .35, Math.min(w, h) * .18, 0, Math.PI * 2); ctx.fill();
+    });
+    // bookshelf with spines (lots of small detail)
+    ctx.fillStyle = '#6b4a2e'; ctx.fillRect(760, 60, 230, 360);
+    for (let shelf = 0; shelf < 4; shelf++) {
+      const sy = 70 + shelf * 88;
+      let bx = 772;
+      while (bx < 975) {
+        const bw = 8 + r() * 14, bh = 50 + r() * 26;
+        ctx.fillStyle = ['#c0392b', '#2e86ab', '#f2c14e', '#3b8b5a', '#8e5ea2', '#e8e1d2', '#d4743a'][Math.floor(r() * 7)];
+        ctx.fillRect(bx, sy + 80 - bh, bw, bh);
+        bx += bw + 2;
+      }
+      ctx.fillStyle = '#4a321e'; ctx.fillRect(760, sy + 80, 230, 8);
+    }
+    // lamp
+    ctx.fillStyle = '#3a3a3a'; ctx.fillRect(330, 300, 6, 120);
+    const lamp = ctx.createRadialGradient(333, 290, 0, 333, 290, 60);
+    lamp.addColorStop(0, 'rgba(255,236,190,.95)'); lamp.addColorStop(1, 'rgba(255,220,160,0)');
+    ctx.fillStyle = lamp; ctx.beginPath(); ctx.arc(333, 290, 60, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f3e1b5'; ctx.beginPath(); ctx.moveTo(305, 300); ctx.lineTo(361, 300); ctx.lineTo(350, 262); ctx.lineTo(316, 262); ctx.fill();
+    // floor
+    ctx.fillStyle = '#a3754d'; ctx.fillRect(X0, 420, X1 - X0, Y1 - 420);
+    ctx.strokeStyle = 'rgba(60,35,15,.35)'; ctx.lineWidth = 2;
+    for (let y = 440; y < Y1; y += 26) { ctx.beginPath(); ctx.moveTo(X0, y); ctx.lineTo(X1, y); ctx.stroke(); }
+    for (let i = 0; i < 40; i++) { const x = X0 + r() * (X1 - X0), y = 420 + Math.floor(r() * 5) * 26; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 26); ctx.stroke(); }
+    ctx.fillStyle = '#7a3b3b'; ctx.fillRect(X0, 412, X1 - X0, 10); // skirting
+    paintLights(ctx, X0, X1, 20, 70, 1);
+  }
+
+  // ---------- the subject (a kid in a red shirt, mid-stride) ----------
+  function makeRunnerSprite(subject, k) {
+    k = k || 1;
+    const c = document.createElement('canvas');
+    c.width = Math.round(260 * k); c.height = Math.round(330 * k);
+    const g = c.getContext('2d');
+    g.scale(k, k);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const skin = '#e3a77c', skinDark = '#c98a62', shirt = '#d9483b', shorts = '#2b3a55';
+    // shadow
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(130, 312, 70, 12, 0, 0, Math.PI * 2); g.fill();
+    g.save();
+    g.translate(130, 180);
+    const moving = subject !== 'still';
+    g.rotate(subject === 'run' ? 0.12 : 0.03);
+    const limb = (x, y, a1, l1, a2, l2, w, col, shoe) => {
+      const x1 = x + Math.sin(a1) * l1, y1 = y + Math.cos(a1) * l1;
+      const x2 = x1 + Math.sin(a2) * l2, y2 = y1 + Math.cos(a2) * l2;
+      g.strokeStyle = col; g.lineWidth = w;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      if (shoe) { g.fillStyle = '#222'; g.beginPath(); g.ellipse(x2 + 8, y2 + 3, 15, 8, Math.max(-0.6, Math.min(0.6, -a2 * .3)), 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.fillRect(x2 - 2, y2 + 4, 18, 3); }
+    };
+    const run = subject === 'run';
+    const leg = moving ? (run ? [0.8, 0.1, -0.5, -1.4] : [0.35, 0.05, -0.3, -0.15]) : [0.08, 0, -0.08, 0];
+    const arm = moving ? (run ? [0.9, 2.3, -0.8, -0.1] : [0.35, 0.5, -0.35, -0.1]) : [0.12, 0.05, -0.12, -0.05];
+    // far limbs (darker)
+    limb(-8, -78, arm[2], 40, arm[3], 38, 13, skinDark);
+    limb(-6, 0, leg[2], 58, leg[3], 56, 16, skinDark, true);
+    // torso
+    g.fillStyle = shirt; roundRect(g, -27, -90, 54, 96, 16); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(-27, -48, 54, 7); g.fillRect(-27, -30, 54, 4);
+    // race bib with a number: fine detail that smears under motion blur
+    g.fillStyle = '#fff'; g.fillRect(-15, -78, 32, 26);
+    g.fillStyle = '#111'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('7', 1, -64);
+    g.fillStyle = shorts; roundRect(g, -27, -6, 54, 30, 8); g.fill();
+    // near leg
+    limb(6, 6, leg[0], 58, leg[1], 56, 17, skin, true);
+    // head
+    g.fillStyle = skin; g.beginPath(); g.arc(6, -118, 27, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b2416'; g.beginPath(); g.arc(1, -124, 28, Math.PI * 0.95, Math.PI * 2.05); g.fill();
+    g.beginPath(); g.arc(-16, -114, 12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(20, -116, 3.2, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#9a4b3a'; g.lineWidth = 2.5; g.beginPath(); g.arc(20, -104, 6, 0.2, Math.PI * 0.8); g.stroke();
+    // near arm
+    limb(10, -78, arm[0], 40, arm[1], 38, 14, skin);
+    g.restore();
+    return c;
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+
+  // ---------- component ----------
+  function el(tag, attrs, html) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  const nearestIndex = (arr, v) => arr.reduce((best, x, i) => Math.abs(Math.log(x / v)) < Math.abs(Math.log(arr[best] / v)) ? i : best, 0);
+  const shutterIndex = v => {
+    if (typeof v === 'string') { const i = SHUTTERS.indexOf(v); if (i >= 0) return i; const [a, b] = v.replace('"', '').split('/').map(Number); v = b ? a / b : a; }
+    return Math.max(0, Math.min(12, Math.round(-Math.log2(v))));
+  };
+
+  function mount(root, opts) {
+    opts = opts || {};
+    const s = {
+      scene: opts.scene || 'shade', subject: opts.subject || 'run',
+      ap: nearestIndex(APERTURES, opts.aperture || 8),
+      sh: opts.shutter != null ? shutterIndex(opts.shutter) : 6,
+      iso: nearestIndex(ISOS, opts.iso || 100),
+      phone: !!opts.phone, handheld: opts.handheld !== false,
+      autoIso: !!opts.autoIso, comp: opts.comp || 0
+    };
+    const show = Object.assign({ bar: true, meter: true, controls: true, readout: true, badge: true }, opts.show || {});
+    const sceneKeys = opts.scenes || (DEFAULT_SCENES.includes(s.scene) ? DEFAULT_SCENES : DEFAULT_SCENES.concat(s.scene));
+    const listeners = [];
+
+    root.classList.add('xsim');
+    root.innerHTML = '';
+    const bar = el('div', { class: 'xsim-bar' });
+    const sceneSeg = el('div', { class: 'xsim-seg', role: 'group', 'aria-label': 'Light' });
+    sceneKeys.forEach(k => { const b = el('button', { type: 'button', 'data-k': k }, SCENES[k].label); sceneSeg.appendChild(b); });
+    const subjSeg = el('div', { class: 'xsim-seg', role: 'group', 'aria-label': 'Subject' });
+    Object.entries(SUBJECTS).forEach(([k, v]) => { const b = el('button', { type: 'button', 'data-k': k }, v.label); subjSeg.appendChild(b); });
+    const l1 = el('span', { class: 'lbl' }, 'Light'), l2 = el('span', { class: 'lbl' }, 'Subject');
+    const g1 = el('div'); g1.append(l1, sceneSeg); const g2 = el('div'); g2.append(l2, subjSeg);
+    bar.append(g1, g2);
+
+    const frame = el('div', { class: 'xsim-frame' });
+    const photo = el('div', { class: 'xsim-photo' });
+    const bg = el('canvas', { class: 'bg', width: Math.round(W * 1.1), height: Math.round(H * 1.1), 'aria-hidden': 'true' });
+    const subj = el('canvas', { class: 'subj', width: W, height: H, 'aria-hidden': 'true' });
+    const grain = el('canvas', { class: 'grain', width: W / 2, height: H / 2, 'aria-hidden': 'true' });
+    photo.append(bg, subj, grain);
+    const badge = el('div', { class: 'xsim-badge' });
+    frame.append(photo, badge);
+    frame.setAttribute('role', 'img');
+
+    const meter = el('div', { class: 'xsim-meter' });
+    const scale = el('div', { class: 'scale' });
+    scale.appendChild(el('div', { class: 'line' }));
+    for (let i = -3; i <= 3; i++) {
+      const pos = (i + 3) / 6 * 100;
+      scale.appendChild(el('div', { class: 'tick' + (i === 0 ? ' zero' : ''), style: `left:${pos}%` }));
+      scale.appendChild(el('div', { class: 'num', style: `left:${pos}%` }, i > 0 ? '+' + i : i === 0 ? '0' : '−' + (-i)));
+    }
+    const needle = el('div', { class: 'needle' });
+    scale.appendChild(needle);
+    meter.append(scale, el('div', { class: 'cap' }, '<span>◀ too dark</span><span>Exposure meter (stops)</span><span>too bright ▶</span>'));
+
+    const controls = el('div', { class: 'xsim-controls' });
+    function row(cls, name, max, leftHint, midHint, rightHint) {
+      const r = el('div', { class: 'xsim-row ' + cls });
+      const n = el('div', { class: 'name' }, name), v = el('div', { class: 'val' });
+      const input = el('input', { type: 'range', min: 0, max, step: 1, 'aria-label': name });
+      const hint = el('div', { class: 'hint' }, `<span>${leftHint}</span><span>${midHint}</span><span>${rightHint}</span>`);
+      r.append(n, v, input, hint);
+      controls.appendChild(r);
+      return { input, v, hint };
+    }
+    const rAp = row('ap', 'Aperture', 8, 'f/22 narrow', '→ brighter + blurrier background', 'wide f/1.4');
+    const rSh = row('sh', 'Shutter speed', 12, '1/4000 fast', '→ brighter + more motion blur', 'slow 1"');
+    const rIso = row('is', 'ISO', 8, '100', '→ brighter + more grain', '25600');
+    const rComp = row('ec', 'Exposure comp.', 6, '−3 darker', 'Auto ISO aims the meter here', 'brighter +3');
+
+    const readout = el('div', { class: 'xsim-readout', 'aria-live': 'polite' });
+    const chips = {};
+    [['brightness', 'Brightness'], ['background', 'Background'], ['motion', 'Motion'], ['grain', 'Grain']].forEach(([k, label]) => {
+      const c = el('div', { class: 'xsim-chip' }, `<div class="k">${label}</div><div class="v"></div>`);
+      chips[k] = c; readout.appendChild(c);
+    });
+
+    root.append(bar, frame, meter, controls, readout);
+    if (!show.bar) bar.hidden = true;
+    if (!show.meter) meter.hidden = true;
+    if (!show.controls) controls.hidden = true;
+    if (!show.readout) readout.hidden = true;
+    if (!show.badge) badge.hidden = true;
+
+    // ----- rendering -----
+    const bctx = bg.getContext('2d'), sctx = subj.getContext('2d'), gctx = grain.getContext('2d');
+    const acc = document.createElement('canvas'); acc.width = W; acc.height = H;
+    const actx = acc.getContext('2d');
+    let paintedLook = null, sprite = null, spriteFor = null, grainFor = null;
+
+    function renderBackground() {
+      const look = SCENES[s.scene].look;
+      if (look === paintedLook) return;
+      bctx.clearRect(0, 0, bg.width, bg.height);
+      paintBackground(bctx, look);
+      paintedLook = look;
+    }
+    function renderSubject(st) {
+      if (spriteFor !== s.subject) { sprite = makeRunnerSprite(s.subject); spriteFor = s.subject; }
+      const blur = Math.min(st.motionPx, 220);
+      const cx = W * 0.5, top = H - sprite.height - 6;
+      sctx.clearRect(0, 0, W, H);
+      if (blur < 0.6) { sctx.drawImage(sprite, cx - sprite.width / 2, top); return; }
+      // Average many copies along the path the kid travels while the shutter is open.
+      const K = Math.max(2, Math.min(48, Math.ceil(blur * 1.2)));
+      actx.clearRect(0, 0, W, H);
+      actx.globalCompositeOperation = 'lighter';
+      actx.globalAlpha = 1 / K;
+      for (let i = 0; i < K; i++) {
+        const dx = (i / (K - 1) - 0.5) * blur;
+        actx.drawImage(sprite, cx - sprite.width / 2 + dx, top);
+      }
+      actx.globalAlpha = 1; actx.globalCompositeOperation = 'source-over';
+      sctx.drawImage(acc, 0, 0);
+    }
+    function renderGrain() {
+      const isoStops = evaluate(s).isoStops;
+      const key = Math.round(isoStops * 3);
+      if (grainFor === key) return;
+      grainFor = key;
+      const img = gctx.createImageData(grain.width, grain.height);
+      const amp = 40 + isoStops * 22;          // stronger speckle at high ISO
+      const r = rng(1000 + key);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const n = 128 + (r() + r() + r() - 1.5) * amp;
+        const chroma = isoStops >= 5 ? (r() - .5) * amp * .22 : 0;  // colour speckle at very high ISO
+        img.data[i] = n + chroma; img.data[i + 1] = n; img.data[i + 2] = n - chroma; img.data[i + 3] = 255;
+      }
+      gctx.putImageData(img, 0, 0);
+    }
+
+    function sync() {
+      if (s.phone) s.ap = nearestIndex(APERTURES, 2);
+      const st = evaluate(s);
+      renderBackground();
+      renderSubject(st);
+      renderGrain();
+
+      const scaleFactor = frame.clientWidth / W || 0.75;
+      // Background blur: wider aperture → larger blur radius.
+      bg.style.filter = `blur(${(17 / st.blurF) * scaleFactor * 1.3}px)`;
+      // Brightness: one stop on a display ≈ ×2^(1/2.2).
+      const shake = st.shakePx * scaleFactor;
+      photo.style.filter = `brightness(${Math.pow(2, st.offset / 2.2).toFixed(3)})` + (shake ? ` blur(${shake.toFixed(2)}px)` : '');
+      grain.style.opacity = Math.min(0.85, 0.05 * Math.pow(2, st.isoStops * 0.45)).toFixed(3);
+
+      badge.textContent = `${st.apertureLabel}${s.phone ? ' (fixed)' : ''}   ${st.shutterLabel}   ISO ${st.iso}${s.autoIso ? ' (auto)' : ''}${s.autoIso && s.comp ? '   ' + fmtStops(s.comp) : ''}`;
+      frame.setAttribute('aria-label', `Simulated photo: ${st.brightness}, background ${st.background}, motion ${st.motion}, ${st.grain}`);
+      const clamped = Math.max(-3.25, Math.min(3.25, st.meter));
+      needle.style.left = ((clamped + 3) / 6 * 100) + '%';
+
+      rAp.input.value = 8 - s.ap; rAp.input.disabled = s.phone;
+      rAp.v.textContent = st.apertureLabel;
+      rAp.hint.children[1].textContent = s.phone ? 'Fixed on most phones: blur comes from distance' : '→ brighter + blurrier background';
+      rSh.input.value = 12 - s.sh; rSh.v.textContent = st.shutterLabel;
+      rIso.input.value = Math.round(st.isoStops); rIso.v.textContent = st.iso; rIso.input.disabled = s.autoIso;
+      rIso.hint.children[1].textContent = s.autoIso ? 'Auto ISO: the camera sets this' : '→ brighter + more grain';
+      rComp.input.value = (s.comp || 0) + 3; rComp.v.textContent = fmtStops(s.comp || 0);
+      rComp.input.closest('.xsim-row').hidden = !s.autoIso;
+
+      const off = st.offset, offTxt = fmtStops(off) + ' stops';
+      setChip('brightness', `${cap(st.brightness)} (${offTxt})`, st.brightness === 'correct' ? 'good' : Math.abs(off) <= 1.5 ? 'warn' : 'bad');
+      setChip('background', cap(st.background), st.background === 'very blurry' ? 'good' : st.background === 'soft' ? 'warn' : 'bad');
+      setChip('motion', cap(st.motion) + (st.shakePx ? ' (hand shake)' : ''), st.motion === 'frozen' ? 'good' : st.motion === 'slight blur' ? 'warn' : 'bad');
+      setChip('grain', cap(st.grain), st.grain === 'clean' ? 'good' : st.grain === 'some grain' ? 'warn' : 'bad');
+
+      [...sceneSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s.scene));
+      [...subjSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s.subject));
+      listeners.forEach(fn => fn(st));
+    }
+    function setChip(k, text, tone) { chips[k].className = 'xsim-chip ' + tone; chips[k].querySelector('.v').textContent = text; }
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    function fmtStops(v) { return Math.abs(v) < 0.05 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.0', ''); }
+
+    rAp.input.addEventListener('input', () => { s.ap = 8 - +rAp.input.value; sync(); });
+    rSh.input.addEventListener('input', () => { s.sh = 12 - +rSh.input.value; sync(); });
+    rIso.input.addEventListener('input', () => { s.iso = +rIso.input.value; sync(); });
+    rComp.input.addEventListener('input', () => { s.comp = +rComp.input.value - 3; sync(); });
+    sceneSeg.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { s.scene = k; sync(); } });
+    subjSeg.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { s.subject = k; sync(); } });
+    if (window.ResizeObserver) new ResizeObserver(() => sync()).observe(frame);
+
+    sync();
+
+    return {
+      get state() { return evaluate(s); },
+      onChange(fn) { listeners.push(fn); fn(evaluate(s)); },
+      set(p) {
+        if (p.scene) s.scene = p.scene;
+        if (p.subject) s.subject = p.subject;
+        if (p.aperture != null) s.ap = nearestIndex(APERTURES, p.aperture);
+        if (p.shutter != null) s.sh = shutterIndex(p.shutter);
+        if (p.iso != null) s.iso = nearestIndex(ISOS, p.iso);
+        if (p.phone != null) { s.phone = !!p.phone; if (!s.phone) s.ap = nearestIndex(APERTURES, p.aperture || 2.8); }
+        if (p.handheld != null) s.handheld = !!p.handheld;
+        if (p.autoIso != null) { s.autoIso = !!p.autoIso; if (!s.autoIso && p.iso == null) s.iso = Math.round(evaluate(Object.assign({}, s, { autoIso: true })).isoStops); }
+        if (p.comp != null) s.comp = p.comp;
+        sync();
+      }
+    };
+  }
+
+  window.ExposureSim = { mount, evaluate, paintBackground, makeRunnerSprite, rng, APERTURES, SHUTTERS, ISOS, SCENES, SUBJECTS, W, H };
+})();
+
+</script>
+<script>/* dof-sim.js */
+/*
+ * DofSim: background-blur (depth of field) simulator.
+ *   const sim = DofSim.mount(el, { device: 'kit'|'ff'|'phone', aperture, zoom, dist, bgDist, portrait });
+ *   sim.onChange(state => …); sim.set({...}); sim.state
+ *
+ * Every slider moves toward MORE BACKGROUND BLUR on the right.
+ * Uses the thin-lens blur-disc formula: c = f²/(N·(s−f)) · (Db−s)/Db, shown as a fraction of frame width,
+ * and the approximate depth of field 2·N·CoC·s²/f². Requires exposure-sim.js (for the painted scene).
+ */
+(function () {
+  'use strict';
+  const DEVICES = {
+    kit:   { label: 'Camera + kit zoom', crop: 1.5, note: 'APS-C sensor, 18–55mm f/3.5–5.6 lens' },
+    ff:    { label: 'Full-frame + prime', crop: 1, note: 'Full-frame sensor, fast lenses' },
+    phone: { label: 'Phone', crop: 5, note: 'Small sensor, fixed f/1.8 main lens' }
+  };
+  const APERTURES = [16, 11, 8, 5.6, 4.5, 4, 3.5, 2.8, 2, 1.8, 1.4];   // left → right = wider
+  const ZOOMS = [26, 35, 50, 85, 135];                               // full-frame-equivalent mm
+  const DISTS = [10, 6, 4, 3, 2, 1.5, 1, 0.5];                       // camera → subject (m); right = closer
+  const BG = [0.5, 1, 2, 4, 8, 15, 30];                              // subject → background (m)
+  const KID_M = 1.2;
+  const W = 960, H = 540;
+
+  // Kit zoom: the widest aperture shrinks as you zoom in.
+  const kitMax = { 26: 3.5, 35: 4, 50: 4.5, 85: 5.6 };
+
+  function evaluate(s) {
+    const d = DEVICES[s.device];
+    const zoom = s.device === 'phone' ? 26 : s.device === 'kit' ? Math.min(85, s.zoom) : s.zoom;
+    let N = s.device === 'phone' ? 1.8 : s.aperture;
+    let limited = false;
+    if (s.device === 'kit' && N < kitMax[zoom]) { N = kitMax[zoom]; limited = true; }
+    const f = zoom / d.crop;                         // real focal length, mm
+    const sMM = s.dist * 1000, DbMM = sMM + s.bgDist * 1000;
+    const sensorW = 36 / d.crop, sensorH = 24 / d.crop;
+    const disc = (f * f) / (N * (sMM - f)) * (DbMM - sMM) / DbMM;   // mm on the sensor
+    let blurFrac = disc / sensorW;
+    const optical = blurFrac;
+    if (s.device === 'phone' && s.portrait) blurFrac = Math.max(blurFrac, 0.012);
+    const fill = (f * KID_M * 1000 / (sMM - f)) / sensorH;          // kid height ÷ frame height
+    const coc = 0.03 / d.crop;
+    const dofCm = Math.min(9999, 2 * N * coc * sMM * sMM / (f * f) / 10);
+    return {
+      device: s.device, zoom, aperture: N, apertureLimited: limited, dist: s.dist, bgDist: s.bgDist,
+      portrait: s.device === 'phone' && !!s.portrait,
+      blurFrac, opticalBlurFrac: optical, fill, dofCm,
+      background: blurFrac >= 0.006 ? 'very blurry' : blurFrac >= 0.0025 ? 'soft' : 'sharp',
+      framing: fill > 1.6 ? 'face only' : fill > 1 ? 'head and body' : fill >= 0.4 ? 'full body' : 'small in frame'
+    };
+  }
+
+  const idx = (arr, v) => arr.reduce((b, x, i) => Math.abs(x - v) < Math.abs(arr[b] - v) ? i : b, 0);
+  function el(tag, attrs, html) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+
+  function mount(root, opts) {
+    opts = opts || {};
+    const s = {
+      device: opts.device || 'kit', aperture: opts.aperture || 8, zoom: opts.zoom || 26,
+      dist: opts.dist || 3, bgDist: opts.bgDist || 1, portrait: !!opts.portrait
+    };
+    const listeners = [];
+    root.classList.add('xsim', 'dsim');
+    root.innerHTML = '';
+
+    const bar = el('div', { class: 'xsim-bar' });
+    const devSeg = el('div', { class: 'xsim-seg', role: 'group', 'aria-label': 'Device' });
+    Object.entries(DEVICES).forEach(([k, v]) => devSeg.appendChild(el('button', { type: 'button', 'data-k': k }, v.label)));
+    const g = el('div'); g.append(el('span', { class: 'lbl' }, 'Device'), devSeg);
+    const portraitLbl = el('label', { class: 'dsim-portrait' }, '<input type="checkbox"> Portrait mode');
+    bar.append(g, portraitLbl);
+
+    const frame = el('div', { class: 'xsim-frame', role: 'img' });
+    const photo = el('div', { class: 'xsim-photo' });
+    const bg = el('canvas', { class: 'bg', width: Math.round(W * 1.1), height: Math.round(H * 1.1), 'aria-hidden': 'true' });
+    const subj = el('canvas', { class: 'subj', width: W, height: H, 'aria-hidden': 'true' });
+    photo.append(bg, subj);
+    const badge = el('div', { class: 'xsim-badge' });
+    frame.append(photo, badge);
+
+    // Side view: camera → kid → background, on a log scale
+    const diagram = el('div', { class: 'dsim-diagram', 'aria-hidden': 'true' });
+    diagram.innerHTML = `<svg viewBox="0 0 600 54" preserveAspectRatio="none">
+      <line x1="20" y1="38" x2="590" y2="38" class="ground"/>
+      <g class="cam"><rect x="6" y="24" width="24" height="16" rx="3"/><rect x="28" y="28" width="8" height="8"/></g>
+      <g class="kid"><circle cx="0" cy="14" r="5"/><line x1="0" y1="19" x2="0" y2="36"/></g>
+      <rect class="wall" x="0" y="4" width="8" height="34"/>
+      <text class="t1" y="52"></text><text class="t2" y="52"></text>
+    </svg>`;
+
+    const controls = el('div', { class: 'xsim-controls' });
+    function row(cls, name, n, left, mid, right) {
+      const r = el('div', { class: 'xsim-row ' + cls });
+      const v = el('div', { class: 'val' });
+      const input = el('input', { type: 'range', min: 0, max: n - 1, step: 1, 'aria-label': name });
+      const hint = el('div', { class: 'hint' }, `<span>${left}</span><span>${mid}</span><span>${right}</span>`);
+      r.append(el('div', { class: 'name' }, name), v, input, hint);
+      controls.appendChild(r);
+      return { r, v, input, hint };
+    }
+    const rAp = row('ap', 'Aperture', APERTURES.length, 'f/16', '→ wider, more blur', 'f/1.4');
+    const rZm = row('zm', 'Zoom', ZOOMS.length, '26mm wide', '→ zoom in, more blur', '135mm');
+    const rDs = row('ds', 'You → subject', DISTS.length, '10 m', '→ get closer, more blur', '0.5 m');
+    const rBg = row('bgd', 'Subject → background', BG.length, '0.5 m', '→ background farther, more blur', '30 m');
+
+    const readout = el('div', { class: 'xsim-readout' });
+    const chips = {};
+    [['background', 'Background'], ['framing', 'Kid in frame'], ['dof', 'Sharp zone'], ['note', 'Lens']].forEach(([k, l]) => {
+      chips[k] = el('div', { class: 'xsim-chip' }, `<div class="k">${l}</div><div class="v"></div>`); readout.appendChild(chips[k]);
+    });
+    root.append(bar, frame, diagram, controls, readout);
+
+    const bctx = bg.getContext('2d'), sctx = subj.getContext('2d');
+    let painted = null;
+
+    function render(st) {
+      // Background: zooming in magnifies it (vector repaint stays crisp).
+      const mag = st.zoom / 26;
+      const key = mag.toFixed(3);
+      if (painted !== key) {
+        bctx.save(); bctx.clearRect(0, 0, bg.width, bg.height);
+        const cx = bg.width / 2, cy = bg.height * 0.62;
+        bctx.translate(cx, cy); bctx.scale(mag, mag); bctx.translate(-cx, -cy);
+        ExposureSim.paintBackground(bctx, 'park');
+        bctx.restore();
+        painted = key;
+      }
+      const dispW = frame.clientWidth || 700;
+      bg.style.filter = `blur(${(st.blurFrac * dispW * 1.3).toFixed(2)}px)`;
+      // Kid: drawn at the size the lens would make him.
+      const kidPx = Math.min(st.fill, 3) * H;
+      const k = kidPx / 276;
+      const sprite = ExposureSim.makeRunnerSprite('still', k);
+      sctx.clearRect(0, 0, W, H);
+      const top = st.fill > 0.9 ? H * 0.06 : H * 0.94 - kidPx;
+      sctx.drawImage(sprite, W / 2 - sprite.width / 2, top - 31 * k);
+    }
+
+    function drawDiagram(st) {
+      const pos = m => 40 + Math.log10(1 + m) / Math.log10(41) * 540;
+      const kx = pos(st.dist), wx = pos(st.dist + st.bgDist);
+      const svg = diagram.querySelector('svg');
+      svg.querySelector('.kid').setAttribute('transform', `translate(${kx},0)`);
+      svg.querySelector('.wall').setAttribute('x', Math.min(585, wx));
+      const t1 = svg.querySelector('.t1'), t2 = svg.querySelector('.t2');
+      t1.setAttribute('x', (40 + kx) / 2); t1.textContent = st.dist + ' m';
+      t2.setAttribute('x', Math.min(560, (kx + wx) / 2)); t2.textContent = st.bgDist + ' m';
+    }
+
+    function sync() {
+      const st = evaluate(s);
+      render(st); drawDiagram(st);
+      const ph = s.device === 'phone', kit = s.device === 'kit';
+      rAp.input.value = idx(APERTURES, s.aperture); rAp.input.disabled = ph;
+      rAp.v.textContent = 'f/' + st.aperture;
+      rAp.hint.children[1].textContent = ph ? 'Fixed on a phone' : st.apertureLimited ? `This lens can't open wider than f/${st.aperture} at ${st.zoom}mm` : '→ wider, more blur';
+      rZm.input.value = ZOOMS.indexOf(st.zoom); rZm.input.disabled = ph;
+      rZm.v.textContent = st.zoom + 'mm';
+      rZm.hint.children[1].textContent = ph ? 'Main lens only (phone zoom varies by model)' : kit && s.zoom > 85 ? 'Kit lens stops at ~85mm equivalent' : '→ zoom in, more blur';
+      rDs.input.value = DISTS.indexOf(s.dist); rDs.v.textContent = s.dist + ' m';
+      rBg.input.value = BG.indexOf(s.bgDist); rBg.v.textContent = s.bgDist + ' m';
+      portraitLbl.hidden = !ph; portraitLbl.querySelector('input').checked = st.portrait;
+      badge.textContent = `${st.zoom}mm  f/${st.aperture}${st.portrait ? '  Portrait mode' : ''}`;
+      frame.setAttribute('aria-label', `Simulated photo: background ${st.background}, kid ${st.framing}`);
+      const pct = (st.blurFrac * 100).toFixed(2);
+      setChip('background', `${cap(st.background)} (${pct}%)`, st.background === 'very blurry' ? 'good' : st.background === 'soft' ? 'warn' : 'bad');
+      setChip('framing', `${cap(st.framing)}`, st.framing === 'small in frame' || st.framing === 'face only' ? 'warn' : 'good');
+      const dof = st.dofCm >= 1000 ? 'over 10 m' : st.dofCm >= 100 ? (st.dofCm / 100).toFixed(1) + ' m' : Math.round(st.dofCm) + ' cm';
+      setChip('dof', dof + (st.dofCm < 10 ? ', focus on the eye!' : ''), st.dofCm < 10 ? 'warn' : 'good');
+      setChip('note', DEVICES[s.device].note, '');
+      [...devSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === s.device));
+      listeners.forEach(fn => fn(st));
+    }
+    function setChip(k, text, tone) { chips[k].className = 'xsim-chip ' + tone; chips[k].querySelector('.v').textContent = text; }
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+    rAp.input.addEventListener('input', () => { s.aperture = APERTURES[+rAp.input.value]; sync(); });
+    rZm.input.addEventListener('input', () => { s.zoom = ZOOMS[+rZm.input.value]; sync(); });
+    rDs.input.addEventListener('input', () => { s.dist = DISTS[+rDs.input.value]; sync(); });
+    rBg.input.addEventListener('input', () => { s.bgDist = BG[+rBg.input.value]; sync(); });
+    portraitLbl.querySelector('input').addEventListener('change', e => { s.portrait = e.target.checked; sync(); });
+    devSeg.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { s.device = k; if (k === 'kit' && s.zoom > 85) s.zoom = 85; sync(); } });
+    if (window.ResizeObserver) new ResizeObserver(() => sync()).observe(frame);
+    sync();
+
+    return {
+      get state() { return evaluate(s); },
+      onChange(fn) { listeners.push(fn); fn(evaluate(s)); },
+      set(p) {
+        ['device', 'aperture', 'zoom', 'dist', 'bgDist', 'portrait'].forEach(k => { if (p[k] != null) s[k] = p[k]; });
+        sync();
+      }
+    };
+  }
+
+  window.DofSim = { mount, evaluate, DEVICES, APERTURES, ZOOMS, DISTS, BG };
+})();
+
+</script>
+<script>/* missions.js */
+/*
+ * Missions: goal-based challenges driven by an ExposureSim instance.
+ *   Missions.mount(el, sim, [{ title, brief, scene, subject, start:{aperture,shutter,iso},
+ *                              checks:[[label, state => bool], …], hint, phoneNote }])
+ * Checks update live as the learner moves sliders; completion is remembered per page view.
+ * Styles live in exposure-sim.css (.xmission).
+ */
+(function () {
+  'use strict';
+  function mount(root, sim, missions) {
+    root.classList.add('xmission');
+    root.innerHTML = '<div class="tabs" role="group" aria-label="Missions"></div><p class="brief"></p><ul></ul><div class="slot"></div><div class="hint-slot"></div>';
+    const tabs = root.querySelector('.tabs'), brief = root.querySelector('.brief'), list = root.querySelector('ul'), slot = root.querySelector('.slot'), hintSlot = root.querySelector('.hint-slot');
+    const done = new Set();
+    let current = 0;
+
+    missions.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = `${i + 1}. ${m.title}`;
+      b.addEventListener('click', () => select(i));
+      tabs.appendChild(b);
+    });
+
+    function select(i) {
+      current = i;
+      const m = missions[i];
+      [...tabs.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+      brief.innerHTML = m.brief;
+      hintSlot.innerHTML = m.hint ? '<details><summary>Stuck? One hint</summary>' + m.hint + '</details>' : '';
+      sim.set(Object.assign({ scene: m.scene, subject: m.subject }, m.start || {}));
+    }
+
+    sim.onChange(st => {
+      const m = missions[current];
+      if (!m) return;
+      list.innerHTML = '';
+      let all = true;
+      m.checks.forEach(([label, test]) => {
+        const ok = !!test(st);
+        all = all && ok;
+        const li = document.createElement('li');
+        li.className = ok ? 'ok' : '';
+        li.textContent = label;
+        list.appendChild(li);
+      });
+      if (st.scene !== m.scene || st.subject !== m.subject) all = false;
+      slot.innerHTML = '';
+      if (all) {
+        done.add(current);
+        tabs.children[current].classList.add('done');
+        const w = document.createElement('div');
+        w.className = 'win';
+        w.textContent = 'Nailed it. Write down these three settings, then try the next mission.';
+        slot.appendChild(w);
+      } else {
+        if (st.phone && m.phoneNote) {
+          const n = document.createElement('div'); n.className = 'note'; n.innerHTML = m.phoneNote; slot.appendChild(n);
+        }
+      }
+    });
+    select(0);
+  }
+  window.Missions = { mount };
+})();
+
+</script>
+<script>/* quiz.js */
+/*
+ * Quiz: retrieval-practice widget with instant feedback.
+ *   Quiz.mount(el, [{ q: 'Question', options: ['a','b','c'], answer: 1, why: 'Explanation' }, …])
+ * Options render in the given order (author varies the correct position).
+ * Requires quiz.css-style rules below to be present (injected once).
+ */
+(function () {
+  'use strict';
+  const CSS = `
+  .quiz { font-family: var(--sans); margin: 20px 0; }
+  .quiz-q { background: var(--surface); border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; }
+  .quiz-q .n { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+  .quiz-q .t { font-size: 16px; font-weight: 600; margin: 4px 0 12px; line-height: 1.45; }
+  .quiz-q .opts { display: grid; gap: 8px; }
+  .quiz-q button { font: inherit; font-size: 15px; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .quiz-q button:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .quiz-q button:disabled { cursor: default; }
+  .quiz-q button.right { border-color: var(--good); background: var(--good-soft); }
+  .quiz-q button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .quiz-q .why { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); display: none; }
+  .quiz-q.answered .why { display: block; }
+  .quiz-score { font-weight: 650; font-size: 15px; padding: 10px 0; }`;
+  let injected = false;
+
+  function mount(root, questions) {
+    if (!injected) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); injected = true; }
+    root.classList.add('quiz');
+    let answered = 0, correct = 0;
+    const score = document.createElement('div');
+    score.className = 'quiz-score';
+    score.setAttribute('aria-live', 'polite');
+    questions.forEach((item, qi) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-q';
+      box.innerHTML = `<div class="n">Question ${qi + 1} of ${questions.length}</div><div class="t"></div><div class="opts"></div><div class="why"></div>`;
+      box.querySelector('.t').innerHTML = item.q;
+      const opts = box.querySelector('.opts');
+      item.options.forEach((label, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = label;
+        b.addEventListener('click', () => {
+          const ok = oi === item.answer;
+          [...opts.children].forEach((x, xi) => { x.disabled = true; if (xi === item.answer) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          box.classList.add('answered');
+          box.querySelector('.why').innerHTML = (ok ? '<strong>Yes.</strong> ' : '<strong>Not quite.</strong> ') + item.why;
+          answered++; if (ok) correct++;
+          if (answered === questions.length) score.textContent = `${correct} / ${questions.length}. ` + (correct === questions.length ? 'Solid. Try again in two days to make it stick.' : 'Re-read the explanations, then try the simulator again.');
+        });
+        opts.appendChild(b);
+      });
+      root.appendChild(box);
+    });
+    root.appendChild(score);
+  }
+  window.Quiz = { mount };
+})();
+
+</script>
+<script>
+  Quiz.mount(document.getElementById('warmup'), [
+    { q: 'Everything in a photo is soft, including a lamp post that was standing still. What happened?',
+      options: ['The subject moved too fast', 'The camera moved during exposure', 'ISO was set too high'], answer: 1,
+      why: 'If things that were still are soft too, it was camera shake: the camera moved.' },
+    { q: 'Roughly which shutter speed freezes a running child?', options: ['1/60', '1/125', '1/30', '1/500'], answer: 3,
+      why: 'About 1/500, and faster if they cross the frame or fill it.' }
+  ]);
+
+  const dof = DofSim.mount(document.getElementById('dof'), { device: 'kit', zoom: 26, aperture: 8, dist: 3, bgDist: 1 });
+  const veryBlurry = ['Background very blurry', s => s.background === 'very blurry'];
+  const framed = ['Kid framed head-to-toe or head-and-body', s => s.framing === 'full body' || s.framing === 'head and body'];
+  Missions.mount(document.getElementById('missions'), dof, [
+    { title: 'Kit lens', start: { device: 'kit', zoom: 26, aperture: 8, dist: 3, bgDist: 1 },
+      brief: '<strong>Mission 1.</strong> Camera with its kit zoom. Its widest aperture is only f/3.5–5.6, so you’ll need the other levers.',
+      checks: [veryBlurry, framed],
+      hint: '<p>Open the aperture as far as it goes, then try zooming all the way in. Then move the kid away from the hedge. Which slider made the biggest difference?</p>' },
+    { title: 'Fast prime, keep the face sharp', start: { device: 'ff', zoom: 85, aperture: 1.4, dist: 1, bgDist: 2 },
+      brief: '<strong>Mission 2.</strong> Full-frame and an 85mm f/1.4. Lots of blur available, maybe too much.',
+      checks: [veryBlurry, framed, ['Sharp zone at least 10 cm (whole face sharp)', s => s.dofCm >= 10]],
+      hint: '<p>Step back a little and close the aperture a few stops. Move the background farther away to win the blur back.</p>' },
+    { title: 'Phone, no tricks', start: { device: 'phone', dist: 3, bgDist: 1, portrait: false },
+      brief: '<strong>Mission 3.</strong> A phone with Portrait mode <em>off</em>. Get <em>any</em> real blur. Then tick Portrait mode and compare.',
+      checks: [['Background at least soft', s => s.background !== 'sharp'], ['Portrait mode off (real optics only)', s => !s.portrait]],
+      hint: '<p>Only two levers work here: get very close to the subject, and put the background far behind them. Think close-up of a face.</p>' }
+  ]);
+
+  Quiz.mount(document.getElementById('quiz'), [
+    { q: 'Your kit lens is already at its widest aperture. What’s the next lever to pull for more blur?',
+      options: ['Raise the ISO a lot', 'Use a faster shutter speed', 'Move the subject from background'], answer: 2,
+      why: 'Distance between the subject and the background is free blur. (Getting closer and zooming in also work.) ISO and shutter don’t change blur at all.' },
+    { q: 'At f/1.4 close up, one eye is sharp and the other is soft. Best fix?',
+      options: ['Stop down to around f/2.8', 'Raise the ISO two stops', 'Use a slower shutter speed'], answer: 0,
+      why: 'A slightly narrower aperture deepens the sharp zone. You can win the background blur back with distance.' },
+    { q: 'On a phone with Portrait mode off, what gives the most real blur?',
+      options: ['Pro mode and high ISO', 'Very close, background far away', 'Slow shutter and a tripod'], answer: 1,
+      why: 'Aperture is fixed, so only distances are left: get close to the subject and keep the background far behind it.' }
+  ]);
+</script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting Stops</title>
+<style>/* course.css */
+/* Shared course stylesheet: every lesson and reference doc links this. */
+:root {
+  --bg: #fdfcf7;
+  --surface: #f4f1e8;
+  --surface-2: #ebe6d8;
+  --ink: #1d1b16;
+  --ink-soft: #57524a;
+  --rule: #d9d3c3;
+  --accent: #b8432f;      /* warm red: shutter / emphasis */
+  --accent-soft: #f3ddd6;
+  --good: #2f7a4b;
+  --good-soft: #dcefe2;
+  --warn: #a86b10;
+  --warn-soft: #f6e7c8;
+  --bad: #b23a3a;
+  --bad-soft: #f6dada;
+  --c-aperture: #2f6fa8;
+  --c-shutter: #b8432f;
+  --c-iso: #7a4fa0;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16150f; --surface: #201e17; --surface-2: #2b2820; --ink: #ece7da; --ink-soft: #a8a191;
+    --rule: #3a362b; --accent: #e07a62; --accent-soft: #3b231c; --good: #6cc08a; --good-soft: #1c3324;
+    --warn: #e0a64a; --warn-soft: #3a2d14; --bad: #e57d7d; --bad-soft: #3d1f1f;
+    --c-aperture: #6fa8dc; --c-shutter: #e07a62; --c-iso: #b38ad6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16150f; --surface: #201e17; --surface-2: #2b2820; --ink: #ece7da; --ink-soft: #a8a191;
+  --rule: #3a362b; --accent: #e07a62; --accent-soft: #3b231c; --good: #6cc08a; --good-soft: #1c3324;
+  --warn: #e0a64a; --warn-soft: #3a2d14; --bad: #e57d7d; --bad-soft: #3d1f1f;
+  --c-aperture: #6fa8dc; --c-shutter: #e07a62; --c-iso: #b38ad6; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); font-size: 19px; line-height: 1.6;
+}
+main { max-width: 760px; margin: 0 auto; padding: 48px 16px 96px; }
+.wide { max-width: 980px; margin-left: auto; margin-right: auto; }
+
+/* Header */
+.kicker { font-family: var(--sans); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 8px; }
+.kicker a { color: inherit; }
+h1 { font-weight: 400; font-size: 2.3rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 0 0 28px; }
+h2 { font-weight: 400; font-size: 1.55rem; margin: 56px 0 10px; border-top: 1px solid var(--rule); padding-top: 28px; }
+h3 { font-family: var(--sans); font-size: 1rem; font-weight: 650; margin: 28px 0 6px; }
+p { margin: 0 0 16px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+strong { font-weight: 650; }
+.muted { color: var(--ink-soft); }
+.small { font-size: .85rem; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+
+/* Citations: small superscript links */
+sup.cite { font-family: var(--sans); font-size: .62em; line-height: 0; }
+sup.cite a { text-decoration: none; padding: 0 1px; }
+
+/* Setting labels, colour-coded consistently across lessons */
+.t-aperture { color: var(--c-aperture); font-weight: 650; }
+.t-shutter { color: var(--c-shutter); font-weight: 650; }
+.t-iso { color: var(--c-iso); font-weight: 650; }
+
+/* Callouts */
+.goal, .aside, .ask {
+  font-family: var(--sans); font-size: .95rem; line-height: 1.55;
+  border-radius: 10px; padding: 16px 18px; margin: 24px 0;
+}
+.goal { background: var(--surface); border-left: 4px solid var(--accent); }
+.aside { background: var(--surface); }
+.ask { background: var(--good-soft); }
+.goal p:last-child, .aside p:last-child, .ask p:last-child { margin-bottom: 0; }
+.goal > strong:first-child, .aside > strong:first-child { display: block; margin-bottom: 4px; }
+
+/* Three-up cards */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 8px; font-family: var(--sans); font-size: .9rem; line-height: 1.45; }
+.trio > div { background: var(--surface); border-radius: 10px; padding: 14px; border-top: 4px solid var(--rule); }
+.trio .ap { border-top-color: var(--c-aperture); }
+.trio .sh { border-top-color: var(--c-shutter); }
+.trio .is { border-top-color: var(--c-iso); }
+.trio h3 { margin: 0 0 6px; }
+.trio p { margin: 0 0 6px; }
+@media (max-width: 640px) { .trio { grid-template-columns: 1fr; } }
+
+/* Ordered recipe */
+ol.recipe { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+ol.recipe > li { counter-increment: step; position: relative; padding: 4px 0 14px 48px; }
+ol.recipe > li::before {
+  content: counter(step); position: absolute; left: 0; top: 2px;
+  width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--bg);
+  font-family: var(--sans); font-weight: 700; font-size: 15px; display: grid; place-items: center;
+}
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .9rem; margin: 12px 0 20px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 650; color: var(--ink-soft); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.table-scroll { overflow-x: auto; }
+
+/* Buttons */
+.btn {
+  font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 8px 14px;
+}
+.btn:hover { border-color: var(--ink-soft); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Footer nav */
+.lesson-nav { display: flex; justify-content: space-between; gap: 12px; font-family: var(--sans); font-size: .9rem; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+
+/* Print */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  main { padding: 0; max-width: none; }
+  .no-print, .xsim, .quiz { display: none !important; }
+  h2 { break-after: avoid; }
+  a { color: #000; }
+}
+
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker"><span>Course</span> · Lesson 2 · <span>Cheat sheet</span></p>
+  <h1>Counting stops</h1>
+  <p class="subtitle">Stops are what you trade between the three settings. Once you can count them, you can swap one setting for another without breaking the exposure.</p>
+
+  <div class="goal">
+    <strong>Your win for today</strong>
+    <p>Given a correct exposure, change one setting and work out what another must become to keep the meter at 0, including on a real camera that clicks in thirds. Pass mark: 8 right in a row in the drill.</p>
+  </div>
+
+  <h2>Warm-up from lesson 1</h2>
+  <p>From memory. Don't scroll up.</p>
+  <div id="warmup"></div>
+
+  <h2>The three ladders</h2>
+  <p>Each step to the right lets in <strong>one stop more light</strong>, which is double the light.<sup class="cite"><a href="https://photographylife.com/what-are-exposure-stops-in-photography">1</a></sup></p>
+  <div class="table-scroll">
+  <table>
+    <tr><th class="t-aperture">Aperture</th><td>f/22</td><td>f/16</td><td>f/11</td><td>f/8</td><td>f/5.6</td><td>f/4</td><td>f/2.8</td><td>f/2</td><td>f/1.4</td></tr>
+    <tr><th class="t-shutter">Shutter</th><td>1/4000</td><td>1/2000</td><td>1/1000</td><td>1/500</td><td>1/250</td><td>1/125</td><td>1/60</td><td>1/30</td><td>1/15</td></tr>
+    <tr><th class="t-iso">ISO</th><td>100</td><td>200</td><td>400</td><td>800</td><td>1600</td><td>3200</td><td>6400</td><td>12800</td><td>25600</td></tr>
+  </table>
+  </div>
+  <p>Shutter speed and ISO are easy: just double or halve. (1/125 is really 1/128 rounded, so treat it as half of 1/60.) The aperture numbers look odd, but there's a trick: <strong>every second number doubles</strong> (1.4 → 2.8 → 5.6 → 11 → 22, and 2 → 4 → 8 → 16). Learn that sequence by heart. You'll use it for the rest of your life with a camera.</p>
+
+  <h3>Trading: the whole game</h3>
+  <p>To keep the meter at 0, every stop you add with one setting must be taken away with another. These all give the <em>same brightness</em>:</p>
+  <table>
+    <tr><th>Aperture</th><th>Shutter</th><th>ISO</th><th>Looks like…</th></tr>
+    <tr><td>f/8</td><td>1/60</td><td>400</td><td>Sharp background, a walker smears</td></tr>
+    <tr><td>f/4</td><td>1/250</td><td>400</td><td>2 stops wider, 2 stops faster: softer background, walker frozen</td></tr>
+    <tr><td>f/2.8</td><td>1/500</td><td>400</td><td>1 more each way: blurry background, runner frozen</td></tr>
+    <tr><td>f/2.8</td><td>1/1000</td><td>800</td><td>Shutter 1 faster, paid for with 1 stop of ISO</td></tr>
+  </table>
+
+  <h3>Real cameras click in thirds</h3>
+  <p>Most cameras move aperture and shutter speed in <strong>⅓-stop clicks</strong>, so <strong>3 clicks = 1 stop</strong>.<sup class="cite"><a href="https://photographylife.com/what-are-exposure-stops-in-photography">1</a></sup><sup class="cite"><a href="https://www.digitalcameraworld.com/tutorials/cheat-sheet-shutter-speed-stops">2</a></sup> ISO often clicks in thirds too, but on some cameras it moves in whole stops. Check your manual. The values you know are still there; you'll just see two new ones between each pair:</p>
+  <table>
+    <tr><th class="t-shutter">Shutter</th><td><strong>1/125</strong> · 1/160 · 1/200 · <strong>1/250</strong> · 1/320 · 1/400 · <strong>1/500</strong></td></tr>
+    <tr><th class="t-aperture">Aperture</th><td><strong>f/2.8</strong> · 3.2 · 3.5 · <strong>f/4</strong> · 4.5 · 5 · <strong>f/5.6</strong></td></tr>
+    <tr><th class="t-iso">ISO</th><td><strong>100</strong> · 125 · 160 · <strong>200</strong> · 250 · 320 · <strong>400</strong></td></tr>
+  </table>
+  <p>So <strong>count clicks</strong>. Three clicks brighter on one dial means three clicks darker on another. You don't have to know every number, just count.</p>
+
+  <div class="aside">
+    <strong>On your own camera or phone</strong>
+    <p><strong>Camera:</strong> turn the mode dial to <strong>M</strong>. One dial usually sets the shutter and another the aperture. ISO often has its own button. Half-press the shutter button to wake the meter: it's the −3…0…+3 scale in the viewfinder or on the screen.<br>
+    <strong>Phone:</strong> open <strong>Pro</strong>, <strong>Manual</strong> or <strong>Expert</strong> mode (the name varies by maker).<sup class="cite"><a href="https://www.androidcentral.com/how-use-your-android-phones-pro-or-manual-camera-mode">3</a></sup> On iPhone, the built-in app has no full manual mode; third-party apps such as Halide add shutter and ISO control.<sup class="cite"><a href="https://apps.apple.com/app/id885697368">4</a></sup> Most pro modes show a small meter or an EV number. That's your 0 target.</p>
+  </div>
+
+  <h2>Drill: trade the stops</h2>
+  <p>Questions are generated fresh each time, so you can't memorise the answers. Work each one out (counting on your fingers is fine), then check. Aim for <strong>8 in a row</strong>.</p>
+  <div id="drill"></div>
+
+  <h2>Read next</h2>
+  <p><strong>Primary source:</strong> <a href="https://photographylife.com/what-are-exposure-stops-in-photography">Photography Life, "What Are Exposure Stops in Photography?"</a> walks through stops and thirds with more examples.</p>
+
+  <div class="ask">
+    <p><strong>Questions?</strong> Ask me in the chat. "Why is the f-number sequence so strange?" is a good one: the answer is about the area of a circle. So is "what does my camera's meter look like?" if you tell me the model.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0001-the-exposure-triangle.html">← Lesson 1: The exposure triangle</a>
+    <a href="0003-freezing-motion.html">Lesson 3: Freezing motion →</a>
+  </nav>
+</main>
+
+<script>/* quiz.js */
+/*
+ * Quiz: retrieval-practice widget with instant feedback.
+ *   Quiz.mount(el, [{ q: 'Question', options: ['a','b','c'], answer: 1, why: 'Explanation' }, …])
+ * Options render in the given order (author varies the correct position).
+ * Requires quiz.css-style rules below to be present (injected once).
+ */
+(function () {
+  'use strict';
+  const CSS = `
+  .quiz { font-family: var(--sans); margin: 20px 0; }
+  .quiz-q { background: var(--surface); border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; }
+  .quiz-q .n { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+  .quiz-q .t { font-size: 16px; font-weight: 600; margin: 4px 0 12px; line-height: 1.45; }
+  .quiz-q .opts { display: grid; gap: 8px; }
+  .quiz-q button { font: inherit; font-size: 15px; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .quiz-q button:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .quiz-q button:disabled { cursor: default; }
+  .quiz-q button.right { border-color: var(--good); background: var(--good-soft); }
+  .quiz-q button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .quiz-q .why { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); display: none; }
+  .quiz-q.answered .why { display: block; }
+  .quiz-score { font-weight: 650; font-size: 15px; padding: 10px 0; }`;
+  let injected = false;
+
+  function mount(root, questions) {
+    if (!injected) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); injected = true; }
+    root.classList.add('quiz');
+    let answered = 0, correct = 0;
+    const score = document.createElement('div');
+    score.className = 'quiz-score';
+    score.setAttribute('aria-live', 'polite');
+    questions.forEach((item, qi) => {
+      const box = document.createElement('div');
+      box.className = 'quiz-q';
+      box.innerHTML = `<div class="n">Question ${qi + 1} of ${questions.length}</div><div class="t"></div><div class="opts"></div><div class="why"></div>`;
+      box.querySelector('.t').innerHTML = item.q;
+      const opts = box.querySelector('.opts');
+      item.options.forEach((label, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = label;
+        b.addEventListener('click', () => {
+          const ok = oi === item.answer;
+          [...opts.children].forEach((x, xi) => { x.disabled = true; if (xi === item.answer) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          box.classList.add('answered');
+          box.querySelector('.why').innerHTML = (ok ? '<strong>Yes.</strong> ' : '<strong>Not quite.</strong> ') + item.why;
+          answered++; if (ok) correct++;
+          if (answered === questions.length) score.textContent = `${correct} / ${questions.length}. ` + (correct === questions.length ? 'Solid. Try again in two days to make it stick.' : 'Re-read the explanations, then try the simulator again.');
+        });
+        opts.appendChild(b);
+      });
+      root.appendChild(box);
+    });
+    root.appendChild(score);
+  }
+  window.Quiz = { mount };
+})();
+
+</script>
+<script>/* drill.js */
+/*
+ * Drill: endless generated practice with instant feedback and a goal streak.
+ *   Drill.mount(el, {
+ *     generate: () => ({ q, options: [...], answer, why, onShow?: () => void }),
+ *     goal: 8                 // correct answers in a row to "pass"
+ *   })
+ * Each item is freshly generated, so the learner retrieves rather than memorises positions.
+ * Uses the same visual language as quiz.js (inject once).
+ */
+(function () {
+  'use strict';
+  const CSS = `
+  .drill { font-family: var(--sans); background: var(--surface); border-radius: 12px; padding: 16px 18px; margin: 20px 0; }
+  .drill-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; flex-wrap: wrap; }
+  .drill-bar { flex: 1; min-width: 120px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .drill-bar i { display: block; height: 100%; background: var(--good); width: 0; transition: width .25s; }
+  .drill-media:empty { display: none; }
+  .drill-media { margin-bottom: 12px; }
+  .drill-q { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 4px 0 12px; }
+  .drill-opts { display: grid; gap: 8px; }
+  .drill-opts button { font: inherit; font-size: 15px; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .drill-opts button:hover:not(:disabled) { border-color: var(--ink-soft); }
+  .drill-opts button:disabled { cursor: default; }
+  .drill-opts button.right { border-color: var(--good); background: var(--good-soft); }
+  .drill-opts button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .drill-why { margin-top: 10px; font-size: 14px; line-height: 1.5; }
+  .drill-next { margin-top: 12px; }
+  .drill-done { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--good-soft); color: var(--good); font-weight: 650; }`;
+  let injected = false;
+
+  function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor((r || Math.random)() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function mount(root, cfg) {
+    if (!injected) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); injected = true; }
+    const goal = cfg.goal || 8;
+    root.classList.add('drill');
+    root.innerHTML = `<div class="drill-top"><span class="streak"></span><div class="drill-bar"><i></i></div><span class="total"></span></div>
+      <div class="drill-media"></div><div class="drill-q"></div><div class="drill-opts"></div><div class="drill-why" aria-live="polite"></div><div class="drill-after"></div>`;
+    const $ = sel => root.querySelector(sel);
+    if (cfg.media) $('.drill-media').appendChild(cfg.media);
+    let streak = 0, best = 0, right = 0, total = 0, passed = false;
+
+    function status() {
+      $('.streak').textContent = `Streak ${streak} / ${goal}`;
+      $('.drill-bar i').style.width = Math.min(100, streak / goal * 100) + '%';
+      $('.total').textContent = `${right} of ${total} right`;
+    }
+    function next() {
+      const item = cfg.generate();
+      if (item.onShow) item.onShow();
+      $('.drill-q').innerHTML = item.q;
+      $('.drill-why').innerHTML = '';
+      $('.drill-after').innerHTML = '';
+      const opts = $('.drill-opts'); opts.innerHTML = '';
+      item.options.forEach((label, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.innerHTML = label;
+        b.addEventListener('click', () => {
+          const ok = oi === item.answer;
+          [...opts.children].forEach((x, xi) => { x.disabled = true; if (xi === item.answer) x.classList.add('right'); });
+          if (!ok) b.classList.add('wrong');
+          total++; if (ok) { right++; streak++; } else streak = 0;
+          best = Math.max(best, streak);
+          $('.drill-why').innerHTML = (ok ? '<strong>Yes.</strong> ' : '<strong>Not quite.</strong> ') + (item.why || '');
+          status();
+          const after = $('.drill-after');
+          if (streak >= goal && !passed) {
+            passed = true;
+            const d = document.createElement('div'); d.className = 'drill-done';
+            d.textContent = `${goal} in a row. Passed. Come back tomorrow and do it once more to make it stick.`;
+            after.appendChild(d);
+          }
+          const n = document.createElement('button');
+          n.className = 'btn primary drill-next'; n.type = 'button'; n.textContent = 'Next →';
+          n.addEventListener('click', next);
+          after.appendChild(n);
+          n.focus({ preventScroll: true });
+        });
+        opts.appendChild(b);
+      });
+      status();
+    }
+    next();
+    return { next };
+  }
+
+  // Helper: build an options list from a correct answer + distractors, shuffled, returning the answer index.
+  function choices(correct, distractors, r) {
+    const opts = shuffle([correct].concat(distractors.filter(d => d !== correct)).slice(0, 4), r);
+    return { options: opts, answer: opts.indexOf(correct) };
+  }
+
+  window.Drill = { mount, choices, shuffle };
+})();
+
+</script>
+<script>
+  Quiz.mount(document.getElementById('warmup'), [
+    { q: 'Which setting has grain as its side effect?', options: ['Shutter', 'ISO', 'Aperture'], answer: 1,
+      why: 'ISO boosts the signal after the light comes in, and the boost brings grain with it.' },
+    { q: 'In manual mode, for an ordinary scene, where do you aim the exposure meter?', options: ['+1', '−2', '−1', '0'], answer: 3,
+      why: '0 means the camera thinks the brightness is correct.' }
+  ]);
+
+  const AP = ['f/1.4', 'f/2', 'f/2.8', 'f/4', 'f/5.6', 'f/8', 'f/11', 'f/16', 'f/22'];             // index ↑ = less light
+  const SH = ['1"', '1/2', '1/4', '1/8', '1/15', '1/30', '1/60', '1/125', '1/250', '1/500', '1/1000', '1/2000', '1/4000']; // index ↑ = less light
+  const ISO = ['100', '200', '400', '800', '1600', '3200', '6400', '12800', '25600'];               // index ↑ = more light
+  const LADDERS = {
+    ap:  { name: 'aperture', vals: AP, lightSign: -1, lo: 1, hi: 7 },
+    sh:  { name: 'shutter speed', vals: SH, lightSign: -1, lo: 4, hi: 11 },
+    iso: { name: 'ISO', vals: ISO, lightSign: 1, lo: 0, hi: 7 }
+  };
+  const THIRDS = {
+    shutter: ['1/30', '1/40', '1/50', '1/60', '1/80', '1/100', '1/125', '1/160', '1/200', '1/250', '1/320', '1/400', '1/500', '1/640', '1/800', '1/1000', '1/1250', '1/1600', '1/2000'],
+    aperture: ['f/1.4', 'f/1.6', 'f/1.8', 'f/2', 'f/2.2', 'f/2.5', 'f/2.8', 'f/3.2', 'f/3.5', 'f/4', 'f/4.5', 'f/5', 'f/5.6', 'f/6.3', 'f/7.1', 'f/8', 'f/9', 'f/10', 'f/11'],
+    ISO: ['100', '125', '160', '200', '250', '320', '400', '500', '640', '800', '1000', '1250', '1600', '2000', '2500', '3200']
+  };
+  const THIRD_LIGHT = { shutter: -1, aperture: -1, ISO: 1 };   // direction of "more light" along the list
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const label = (k, i) => (k === 'iso' ? 'ISO ' : '') + LADDERS[k].vals[i];
+  const plural = n => n + (Math.abs(n) === 1 ? ' stop' : ' stops');
+
+  function tradeItem() {
+    for (;;) {
+      const idx = { ap: ri(1, 7), sh: ri(4, 10), iso: ri(1, 6) };
+      const keys = ['ap', 'sh', 'iso'];
+      const X = pick(keys), Y = pick(keys.filter(k => k !== X));
+      const n = pick([1, 1, 2, 2, 3]), dir = pick([1, -1]);         // dir: +1 = X gives more light
+      const LX = LADDERS[X], LY = LADDERS[Y];
+      const newX = idx[X] + dir * n * LX.lightSign;
+      const newY = idx[Y] - dir * n * LY.lightSign;                // Y gives the light back
+      const wrongY = idx[Y] + dir * n * LY.lightSign;              // moved the wrong way
+      if (newX < 0 || newX >= LX.vals.length || newY < 0 || newY >= LY.vals.length) continue;
+      const pool = [newY + 1, newY - 1, wrongY, idx[Y], newY + 2, newY - 2].filter(v => v >= 0 && v < LY.vals.length && v !== newY);
+      const distract = [...new Set(pool)].slice(0, 3).map(v => label(Y, v));
+      if (distract.length < 3) continue;
+      const { options, answer } = Drill.choices(label(Y, newY), distract);
+      const start = `${AP[idx.ap]} · ${SH[idx.sh]} · ISO ${ISO[idx.iso]}`;
+      return {
+        q: `The meter reads 0 at <strong>${start}</strong>. You change the ${LX.name} to <strong>${label(X, newX)}</strong>. What ${LY.name} puts the meter back at 0?`,
+        options, answer,
+        why: `${label(X, idx[X])} → ${label(X, newX)} is ${plural(n)} <em>${dir > 0 ? 'more' : 'less'}</em> light, so the ${LY.name} gives ${plural(n)} ${dir > 0 ? 'less' : 'more'}: ${label(Y, idx[Y])} → <strong>${label(Y, newY)}</strong>.`
+      };
+    }
+  }
+
+  function countItem() {
+    const k = pick(['ap', 'sh', 'iso']), L = LADDERS[k];
+    const a = ri(0, L.vals.length - 5), n = ri(1, 4), b = a + n;
+    const [x, y] = Math.random() < .5 ? [a, b] : [b, a];
+    const opts = ['1 stop', '2 stops', '3 stops', '4 stops'];
+    return {
+      q: `How many stops of light between <strong>${label(k, x)}</strong> and <strong>${label(k, y)}</strong>?`,
+      options: opts, answer: n - 1,
+      why: `Count the steps on the ${L.name} ladder: ${L.vals.slice(a, b + 1).map(v => (k === 'iso' ? 'ISO ' : '') + v).join(' → ')}. That's ${plural(n)}.`
+    };
+  }
+
+  function thirdsItem() {
+    const k = pick(Object.keys(THIRDS)), list = THIRDS[k];
+    const i = ri(3, list.length - 4);
+    const brighter = Math.random() < .5;
+    const step = (brighter ? 1 : -1) * THIRD_LIGHT[k];
+    const correct = list[i + 3 * step];
+    const distract = [list[i + step], list[i - 3 * step], list[i + 2 * step]];
+    const fmt = v => (k === 'ISO' ? 'ISO ' : '') + v;
+    const { options, answer } = Drill.choices(fmt(correct), distract.map(fmt));
+    return {
+      q: `Your camera clicks in thirds. Which ${k} is exactly <strong>one stop ${brighter ? 'brighter' : 'darker'}</strong> than <strong>${fmt(list[i])}</strong>?`,
+      options, answer,
+      why: `One stop = 3 clicks: ${[0, 1, 2, 3].map(j => fmt(list[i + j * step])).join(' → ')}.`
+    };
+  }
+
+  Drill.mount(document.getElementById('drill'), {
+    goal: 8,
+    generate: () => { const r = Math.random(); return r < .5 ? tradeItem() : r < .7 ? countItem() : thirdsItem(); }
+  });
+</script>
+</body>
+</html>

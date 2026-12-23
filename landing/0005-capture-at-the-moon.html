@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captured by the Moon</title>
+<style>/* course.css */
+/* course.css — shared stylesheet for every lesson and reference page.
+   Tufte-inspired: one readable column, generous margins, notes in the margin on wide screens. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --paper: #fffdf8;
+  --ink: #1d1b18;
+  --ink-soft: #5b564e;
+  --rule: #e4ddd0;
+  --accent: #b5541c;      /* burnt orange: engines, emphasis */
+  --accent-soft: #f6e6da;
+  --good: #2f7d4f;
+  --good-soft: #e2f1e7;
+  --bad: #a83232;
+  --bad-soft: #f7e1e1;
+  --note-bg: #f5f1e8;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+    --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+    --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+  --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+  --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 680px; margin: 0 auto; padding: 3rem 16px 5rem; position: relative; }
+main.wide { max-width: 920px; }
+
+header.lesson-head { margin-bottom: 2.5rem; }
+.kicker { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: 2.3rem; line-height: 1.12; font-weight: 400; margin: .3rem 0 .6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; margin: 2.6rem 0 .6rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 .4rem; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 0; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+b, strong { font-weight: 600; }
+code, kbd, .mono { font-family: var(--mono); font-size: .82em; }
+kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em; background: var(--note-bg); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* Margin notes: in the right margin on wide screens, inline boxes on narrow ones. */
+.margin {
+  font-size: .78rem; line-height: 1.45; color: var(--ink-soft);
+  background: var(--note-bg); border-radius: 6px; padding: .6rem .75rem; margin: 0 0 1rem;
+}
+@media (min-width: 1160px) {
+  .margin { float: right; clear: right; width: 230px; margin-right: -270px; background: none; padding: 0; border-left: 2px solid var(--rule); padding-left: .7rem; }
+}
+
+/* Key idea callout */
+.idea { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; margin: 1.5rem 0; font-size: 1.1rem; }
+.idea p:last-child { margin: 0; }
+
+/* Definition list for the few words a lesson introduces */
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0 1.5rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { dl.terms { grid-template-columns: 1fr; } dl.terms dd { margin-bottom: .5rem; } }
+
+/* Step labels */
+.step { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: -.3rem; }
+
+/* Boxes */
+.box { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
+.box.source { background: var(--note-bg); border: 0; }
+.box.ask { border-style: dashed; }
+.box h3 { margin-top: 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+.formula { font-family: var(--mono); font-size: .95rem; text-align: center; margin: 1rem 0; }
+
+nav.course { font-family: var(--mono); font-size: .72rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 3rem; }
+nav.course a { text-decoration: none; }
+
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; }
+
+@media print {
+  html { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .no-print, nav.course { display: none !important; }
+  a { color: inherit; }
+  .box, .idea, table { break-inside: avoid; }
+}
+
+</style>
+<script>/* space-sim.js */
+/* space-sim.js — the course's general spacecraft simulator (lessons 2+).
+ *
+ * Everything orbit-sim.js does, plus:
+ *   - an optional Moon (moves on a circular orbit, pulls on the ship),
+ *   - an optional target satellite (for rendezvous),
+ *   - maneuver nodes: click the predicted path to plan a burn, tune its Δv,
+ *     and the ship executes it automatically when it gets there,
+ *   - closest-approach prediction to the Moon or the target,
+ *   - Δv budget, Earth/Moon-centred views.
+ *
+ *   new SpaceSim(rootEl, {
+ *     initial: SpaceSim.circular(185, -Math.PI/2),   // inertial Earth-centred state (km, km/s)
+ *     moon: { phase0: 1.0 },          // Moon's angle (rad) at t = 0; omit for no Moon
+ *     target: { alt: 400, phase0: 0.1 },   // passive satellite on a circular orbit
+ *     nodes: true, radial: true,      // enable maneuver nodes / radial burns
+ *     dvBudget: 4000,                 // m/s, optional
+ *     maxHorizon: 86400 * 8,          // longest prediction (s)
+ *     horizonOrbits: 1.02,            // predict this many laps of a closed orbit
+ *     warps: [...], warpIdx,
+ *     resetGoals: false,              // keep completed goals when the learner presses Reset
+ *     goals: [{ text, check(info, sim), note(info, sim) }], onGoal(i, info)
+ *   })
+ *
+ * Physics: Earth is held fixed at the origin; the Moon moves on a circular orbit;
+ * the ship feels both (RK4, adaptive step). Burns are impulsive: time freezes while
+ * the engine fires. Predicted paths are computed numerically every frame, so they
+ * include the Moon's pull.
+ *
+ * info (for goals): { ref, alt, speed, peAlt, apAlt, bound, el, dvUsed, dvLeft, burning, t,
+ *   node, nodeAfter: {ref, peAlt, apAlt, bound}, nodesExecuted,
+ *   closest: {dist, alt, dt, relSpeed, hit} | null, targetDist, targetRelSpeed, crashed }
+ */
+(function (global) {
+  'use strict';
+
+  const EARTH = { name: 'Earth', mu: 398600.4418, radius: 6371, c0: '#5aa0e6', c1: '#173a6b' };
+  const MOON = { name: 'Moon', mu: 4902.8, radius: 1737.4, a: 384400, soi: 64300, c0: '#dedad2', c1: '#6a675f' };
+  MOON.n = Math.sqrt((EARTH.mu + MOON.mu) / Math.pow(MOON.a, 3));
+
+  const fmt = (n, d = 0) => Number.isFinite(n)
+    ? n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '∞';
+
+  function fmtTime(s) {
+    if (!Number.isFinite(s)) return '—';
+    const neg = s < 0; s = Math.abs(s);
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+    const p = x => String(x).padStart(2, '0');
+    const out = d ? `${d} d ${h} h ${p(m)} m` : h ? `${h} h ${p(m)} m` : `${m} m ${p(sec)} s`;
+    return (neg ? '−' : '') + out;
+  }
+
+  function elements(x, y, vx, vy, mu) {
+    const r = Math.hypot(x, y), v2 = vx * vx + vy * vy;
+    const h = x * vy - y * vx, energy = v2 / 2 - mu / r, a = -mu / (2 * energy);
+    const rv = x * vx + y * vy;
+    const ex = ((v2 - mu / r) * x - rv * vx) / mu, ey = ((v2 - mu / r) * y - rv * vy) / mu;
+    const e = Math.hypot(ex, ey), p = h * h / mu, bound = e < 1;
+    return { r, v: Math.sqrt(v2), h, energy, a, e, p, bound, argp: Math.atan2(ey, ex),
+      rp: p / (1 + e), ra: bound ? p / (1 - e) : Infinity,
+      period: bound ? 2 * Math.PI * Math.sqrt(a * a * a / mu) : Infinity };
+  }
+
+  /* Circular, counter-clockwise orbit around Earth at altitude alt, position angle ang. */
+  function circular(alt, ang = -Math.PI / 2, body = EARTH) {
+    const r = body.radius + alt, v = Math.sqrt(body.mu / r);
+    return { x: r * Math.cos(ang), y: r * Math.sin(ang), vx: -v * Math.sin(ang), vy: v * Math.cos(ang) };
+  }
+
+  function hohmannDv(alt1, alt2, body = EARTH) {
+    const r1 = body.radius + alt1, r2 = body.radius + alt2, a = (r1 + r2) / 2, mu = body.mu;
+    return 1000 * (Math.abs(Math.sqrt(mu * (2 / r1 - 1 / a)) - Math.sqrt(mu / r1)) +
+      Math.abs(Math.sqrt(mu / r2) - Math.sqrt(mu * (2 / r2 - 1 / a))));
+  }
+
+  /* ---------------- World: bodies, forces, propagation ---------------- */
+  class World {
+    constructor(opts) {
+      this.moon = opts.moon ? { phase0: opts.moon.phase0 || 0 } : null;
+      if (opts.target) {
+        const r = EARTH.radius + opts.target.alt;
+        this.target = { r, phase0: opts.target.phase0 || 0, n: Math.sqrt(EARTH.mu / (r * r * r)) };
+      }
+    }
+    moonPos(t) { const a = this.moon.phase0 + MOON.n * t; return [MOON.a * Math.cos(a), MOON.a * Math.sin(a)]; }
+    moonVel(t) { const a = this.moon.phase0 + MOON.n * t, v = MOON.a * MOON.n; return [-v * Math.sin(a), v * Math.cos(a)]; }
+    targetPos(t) { const T = this.target, a = T.phase0 + T.n * t; return [T.r * Math.cos(a), T.r * Math.sin(a)]; }
+    targetVel(t) { const T = this.target, a = T.phase0 + T.n * t, v = T.r * T.n; return [-v * Math.sin(a), v * Math.cos(a)]; }
+    bodyPos(b, t) { return b === MOON ? this.moonPos(t) : [0, 0]; }
+    bodyVel(b, t) { return b === MOON ? this.moonVel(t) : [0, 0]; }
+
+    accel(x, y, t) {
+      const r2 = x * x + y * y, k = -EARTH.mu / (r2 * Math.sqrt(r2));
+      let ax = k * x, ay = k * y;
+      if (this.moon) {
+        const [mx, my] = this.moonPos(t), dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy, km = -MOON.mu / (d2 * Math.sqrt(d2));
+        ax += km * dx; ay += km * dy;
+      }
+      return [ax, ay];
+    }
+    dtFor(s, t) {
+      const re = Math.hypot(s.x, s.y);
+      let tau = Math.sqrt(re * re * re / EARTH.mu);
+      if (this.moon) { const [mx, my] = this.moonPos(t), d = Math.hypot(s.x - mx, s.y - my); tau = Math.min(tau, Math.sqrt(d * d * d / MOON.mu)); }
+      return Math.min(600, Math.max(0.25, 0.008 * tau));
+    }
+    rk4(s, t, dt) {
+      const f = (x, y, vx, vy, tt) => { const [ax, ay] = this.accel(x, y, tt); return [vx, vy, ax, ay]; };
+      const k1 = f(s.x, s.y, s.vx, s.vy, t);
+      const k2 = f(s.x + dt / 2 * k1[0], s.y + dt / 2 * k1[1], s.vx + dt / 2 * k1[2], s.vy + dt / 2 * k1[3], t + dt / 2);
+      const k3 = f(s.x + dt / 2 * k2[0], s.y + dt / 2 * k2[1], s.vx + dt / 2 * k2[2], s.vy + dt / 2 * k2[3], t + dt / 2);
+      const k4 = f(s.x + dt * k3[0], s.y + dt * k3[1], s.vx + dt * k3[2], s.vy + dt * k3[3], t + dt);
+      return {
+        x: s.x + dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+        y: s.y + dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+        vx: s.vx + dt / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]),
+        vy: s.vy + dt / 6 * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]),
+      };
+    }
+    hit(s, t) {
+      if (Math.hypot(s.x, s.y) < EARTH.radius) return EARTH;
+      if (this.moon) { const [mx, my] = this.moonPos(t); if (Math.hypot(s.x - mx, s.y - my) < MOON.radius) return MOON; }
+      return null;
+    }
+    refBody(s, t) {
+      if (this.moon) { const [mx, my] = this.moonPos(t); if (Math.hypot(s.x - mx, s.y - my) < MOON.soi) return MOON; }
+      return EARTH;
+    }
+    rel(s, t, b) {
+      if (b === EARTH) return { x: s.x, y: s.y, vx: s.vx, vy: s.vy };
+      const [mx, my] = this.moonPos(t), [mvx, mvy] = this.moonVel(t);
+      return { x: s.x - mx, y: s.y - my, vx: s.vx - mvx, vy: s.vy - mvy };
+    }
+    elementsAt(s, t) {
+      const b = this.refBody(s, t), r = this.rel(s, t, b);
+      return { body: b, el: elements(r.x, r.y, r.vx, r.vy, b.mu) };
+    }
+    /* Apply an impulsive burn: pro / rad in km/s, relative to the reference body. */
+    burn(s, t, pro, rad) {
+      const b = this.refBody(s, t), r = this.rel(s, t, b);
+      const v = Math.hypot(r.vx, r.vy) || 1e-9;
+      const px = r.vx / v, py = r.vy / v;
+      let nx = -py, ny = px;
+      if (nx * r.x + ny * r.y < 0) { nx = -nx; ny = -ny; }
+      return { x: s.x, y: s.y, vx: s.vx + pro * px + rad * nx, vy: s.vy + pro * py + rad * ny };
+    }
+    propagate(s0, t0, dur, maxSteps = 7000) {
+      const pts = [{ x: s0.x, y: s0.y, vx: s0.vx, vy: s0.vy, t: t0 }];
+      let s = s0, t = t0, hit = null;
+      const end = t0 + dur;
+      for (let i = 0; i < maxSteps && t < end; i++) {
+        const dt = Math.min(this.dtFor(s, t), end - t);
+        s = this.rk4(s, t, dt); t += dt;
+        pts.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, t });
+        if ((hit = this.hit(s, t))) break;
+      }
+      return { pts, hit };
+    }
+  }
+
+  const CSS = `
+  .ssim { position: relative; margin: 1.5rem 0; border-radius: 10px; overflow: hidden; background: #0a0e1a; color: #dfe6f5; font-family: var(--mono, monospace); outline: none; }
+  .ssim:focus-visible { box-shadow: 0 0 0 2px var(--accent, #f09a5d); }
+  .ssim-stage { position: relative; height: min(70vh, 560px); min-height: 360px; }
+  .ssim canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .ssim-hud { position: absolute; top: 10px; font-size: 11.5px; line-height: 1.6; pointer-events: none; background: rgba(10,14,26,.78); padding: 6px 9px; border-radius: 6px; max-width: 48%; }
+  .ssim-hud.left { left: 10px; } .ssim-hud.right { right: 10px; }
+  .ssim-hud:empty { display: none; }
+  .ssim-hud .k { color: #8090b0; display: inline-block; min-width: 82px; }
+  .ssim-hud .v { color: #fff; font-weight: 600; }
+  .ssim-hud .warn { color: #ff8a7a; } .ssim-hud .ok { color: #7fe0a0; } .ssim-hud .cy { color: #7fdcff; }
+  .ssim-hud .hd { color: #8090b0; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; }
+  .ssim-hint { position: absolute; bottom: 8px; left: 10px; right: 10px; font-size: 10.5px; color: #7684a6; pointer-events: none; }
+  .ssim-banner { position: absolute; inset: auto 12px 34px 12px; text-align: center; font-size: 13px; background: rgba(20,24,40,.94); border: 1px solid #3a4466; border-radius: 8px; padding: 10px; }
+  .ssim-banner.bad { border-color: #ff8a7a; color: #ffc9c0; }
+  .ssim-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #121829; border-top: 1px solid #222b45; font-size: 12px; }
+  .ssim-row.plan { background: #0f1a24; }
+  .ssim-row .lbl { color: #7fdcff; margin-right: 2px; }
+  .ssim button { font: inherit; color: #dfe6f5; background: #1d2540; border: 1px solid #2e3a60; border-radius: 6px; padding: 6px 9px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .ssim button:hover { border-color: #5a6aa0; }
+  .ssim button:disabled { opacity: .4; cursor: default; }
+  .ssim button.burn { font-weight: 600; }
+  .ssim button.active, .ssim button.on { background: #f09a5d; color: #1a0e05; border-color: #f09a5d; }
+  .ssim .plan button.on { background: #7fdcff; border-color: #7fdcff; color: #04131c; }
+  .ssim .sp { flex: 1; }
+  .ssim .warp { min-width: 58px; text-align: center; color: #fff; }
+  .ssim label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  .ssim-goals { list-style: none; margin: 0; padding: 10px 14px 14px; background: #0e1322; border-top: 1px solid #222b45; font-family: var(--serif, Georgia, serif); font-size: 15px; counter-reset: g; }
+  .ssim-goals li { padding: 8px 0 8px 30px; position: relative; color: #6c7896; border-bottom: 1px solid #1a2138; }
+  .ssim-goals li:last-child { border-bottom: 0; }
+  .ssim-goals li::before { counter-increment: g; content: counter(g); position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3a4466; font: 11px/20px var(--mono, monospace); text-align: center; }
+  .ssim-goals li.current { color: #fff; }
+  .ssim-goals li.current::before { border-color: #f09a5d; color: #f09a5d; }
+  .ssim-goals li.done { color: #aab6d0; }
+  .ssim-goals li.done::before { content: '✓'; background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+  .ssim-goals .note { display: block; margin-top: 4px; font-size: 14px; color: #f3d3b8; }
+  `;
+
+  class SpaceSim {
+    constructor(root, o = {}) {
+      if (!document.getElementById('ssim-css')) {
+        const st = document.createElement('style'); st.id = 'ssim-css'; st.textContent = CSS; document.head.appendChild(st);
+      }
+      this.root = root; this.o = o;
+      this.world = new World(o);
+      this.initial = o.initial || circular(400);
+      this.goalDefs = o.goals || [];
+      this.onGoal = o.onGoal || (() => {});
+      this.warps = o.warps || [1, 10, 60, 300, 1200, 5000, 20000];
+      this.warpIdx0 = o.warpIdx ?? 2;
+      this.burnRate = o.burnRate || 0.1;
+      this.fineRate = o.fineRate || this.burnRate / 10;
+      this.maxHorizon = o.maxHorizon || 86400 * 2;
+      this.horizonOrbits = o.horizonOrbits || 1.02;
+      this.dvBudget = o.dvBudget ? o.dvBudget / 1000 : Infinity;
+      this.stepSizes = [0.1, 1, 10, 100, 1000];
+      this.stepIdx = 2;
+      this.viewMode = 'auto';
+      this.zoom = 1;
+      this.thrust = [0, 0];
+      this.stars = Array.from({ length: 170 }, () => [Math.random(), Math.random(), Math.random()]);
+      this.build();
+      this.reset();
+      this.last = null;
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    /* ---------------- UI ---------------- */
+    build() {
+      const o = this.o, r = this.root;
+      r.classList.add('ssim'); r.tabIndex = 0;
+      const radialBtns = o.radial ? `<button class="burn" data-dir="0,-1">◀ Radial in</button><button class="burn" data-dir="0,1">Radial out ▶</button>` : '';
+      const viewBtns = o.moon ? `<span class="lbl" style="color:#8090b0">view</span><button data-view="auto" class="on">Auto</button><button data-view="earth">Earth</button><button data-view="moon">Moon</button>` : '';
+      const plan = o.nodes ? `
+        <div class="ssim-row plan">
+          <span class="lbl">PLAN</span>
+          <span class="nodeinfo" style="color:#9fb0d0">Click the orange path to place a burn.</span>
+          <span class="sp"></span>
+          <button data-n="t-1" title="Move the node earlier">◀ earlier</button><button data-n="t+1" title="Move the node later">later ▶</button>
+          <span class="lbl" style="margin-left:6px">prograde</span><button data-n="p-1">−</button><button data-n="p+1">+</button>
+          ${o.radial ? '<span class="lbl">radial</span><button data-n="r-1">−</button><button data-n="r+1">+</button>' : ''}
+          <span class="lbl">step</span>${this.stepSizes.map((s, i) => `<button data-step="${i}">${s}</button>`).join('')}<span style="color:#8090b0">m/s</span>
+          <button data-n="go">Warp to node</button><button data-n="del">Delete</button>
+        </div>` : '';
+      r.innerHTML = `
+        <div class="ssim-stage"><canvas></canvas><div class="ssim-hud left"></div><div class="ssim-hud right"></div>
+          <div class="ssim-hint">Click the sim, then: <b>W/S</b> prograde/retrograde${o.radial ? ' · <b>A/D</b> radial' : ''} · <b>Shift</b> fine · <b>Space</b> pause · <b>[ ]</b> warp · <b>−/=</b> zoom${o.nodes ? ' · click the path to plan a burn' : ''}. Time freezes while the engine fires.</div>
+          <div class="ssim-banner" hidden></div></div>
+        <div class="ssim-row">
+          <button class="burn" data-dir="-1,0">▼ Retrograde</button><button class="burn" data-dir="1,0">▲ Prograde</button>${radialBtns}
+          <label><input type="checkbox" class="fine"> fine</label>
+          <span class="sp"></span>${viewBtns}
+          <button data-z="out" aria-label="Zoom out">−</button><button data-z="fit">Fit</button><button data-z="in" aria-label="Zoom in">+</button>
+          <button data-act="pause">Pause</button>
+          <button data-act="slower" aria-label="Slower">«</button><span class="warp"></span><button data-act="faster" aria-label="Faster">»</button>
+          <button data-act="reset">Reset</button>
+        </div>${plan}
+        <ol class="ssim-goals"></ol>`;
+      this.canvas = r.querySelector('canvas'); this.ctx = this.canvas.getContext('2d');
+      this.hudL = r.querySelector('.ssim-hud.left'); this.hudR = r.querySelector('.ssim-hud.right');
+      this.banner = r.querySelector('.ssim-banner'); this.goalsEl = r.querySelector('.ssim-goals');
+      this.warpEl = r.querySelector('.warp'); this.pauseBtn = r.querySelector('[data-act=pause]');
+      this.nodeInfo = r.querySelector('.nodeinfo');
+      if (!this.goalDefs.length) this.goalsEl.remove();
+
+      r.querySelectorAll('button.burn').forEach(b => {
+        const dir = b.dataset.dir.split(',').map(Number);
+        b.addEventListener('pointerdown', e => { e.preventDefault(); this.setThrust(dir); b.setPointerCapture?.(e.pointerId); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => this.setThrust([0, 0])));
+      });
+      r.querySelector('.fine').addEventListener('change', e => { this.fine = e.target.checked; });
+      r.querySelector('[data-act=pause]').addEventListener('click', () => this.togglePause());
+      r.querySelector('[data-act=slower]').addEventListener('click', () => this.setWarp(-1));
+      r.querySelector('[data-act=faster]').addEventListener('click', () => this.setWarp(1));
+      r.querySelector('[data-act=reset]').addEventListener('click', () => this.reset());
+      r.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => this.zoomBy(b.dataset.z)));
+      r.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+        this.viewMode = b.dataset.view; this.ext = null;
+        r.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+      }));
+      r.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { this.stepIdx = +b.dataset.step; this.renderPlan(); }));
+      r.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => this.nodeAction(b.dataset.n)));
+      this.canvas.addEventListener('click', e => this.onCanvasClick(e));
+
+      const keyDir = k => ({ w: [1, 0], arrowup: [1, 0], s: [-1, 0], arrowdown: [-1, 0], a: [0, -1], arrowleft: [0, -1], d: [0, 1], arrowright: [0, 1] })[k.toLowerCase()];
+      r.addEventListener('keydown', e => {
+        const k = e.key, dir = keyDir(k);
+        if (k === 'Shift') this.shift = true;
+        if (dir && (dir[1] === 0 || this.o.radial)) { e.preventDefault(); this.setThrust(dir); }
+        else if (k === ' ') { e.preventDefault(); if (!e.repeat) this.togglePause(); }
+        else if (k === '[' || k === ',') this.setWarp(-1);
+        else if (k === ']' || k === '.') this.setWarp(1);
+        else if (k === '-' || k === '_') this.zoomBy('out');
+        else if (k === '=' || k === '+') this.zoomBy('in');
+        else if (k === 'r' || k === 'R') this.reset();
+      });
+      r.addEventListener('keyup', e => { if (e.key === 'Shift') this.shift = false; if (keyDir(e.key)) this.setThrust([0, 0]); });
+      r.addEventListener('blur', () => { this.setThrust([0, 0]); this.shift = false; });
+      r.addEventListener('pointerdown', () => r.focus({ preventScroll: true }));
+    }
+
+    setThrust(d) {
+      this.thrust = d;
+      this.root.querySelectorAll('button.burn').forEach(b => b.classList.toggle('active', b.dataset.dir === d.join(',') && (d[0] || d[1])));
+    }
+    togglePause() { this.paused = !this.paused; this.pauseBtn.textContent = this.paused ? 'Play' : 'Pause'; }
+    setWarp(d) { this.warpIdx = Math.max(0, Math.min(this.warps.length - 1, this.warpIdx + d)); }
+    zoomBy(z) { if (z === 'fit') this.zoom = 1; else this.zoom = Math.max(0.01, Math.min(4, this.zoom * (z === 'in' ? 0.6 : 1 / 0.6))); }
+    showBanner(html, bad) { this.banner.innerHTML = html; this.banner.hidden = false; this.banner.classList.toggle('bad', !!bad); }
+
+    reset() {
+      this.s = { ...this.initial }; this.t = 0;
+      this.dvUsed = 0; this.burning = false; this.crashed = false; this.paused = false;
+      this.pauseBtn.textContent = 'Pause'; this.warpIdx = this.warpIdx0;
+      this.node = null; this.nodesExecuted = 0; this.warpToNode = false;
+      this.ghost = null; this.trail = []; this.trailT = 0; this.ext = null; this.zoom = 1;
+      this.speedAfterBurn = null;
+      if (!this.goals || this.o.resetGoals !== false) this.goals = this.goalDefs.map(g => ({ ...g, done: false, noteHtml: '' }));
+      this.banner.hidden = true;
+      this.predict(); this.renderGoals(); this.renderPlan();
+    }
+
+    /* ---------------- nodes ---------------- */
+    nodeAction(a) {
+      const step = this.stepSizes[this.stepIdx] / 1000;
+      if (a === 'go') { if (this.node) { this.warpToNode = true; this.paused = false; this.pauseBtn.textContent = 'Pause'; } return; }
+      if (a === 'del') { this.node = null; this.warpToNode = false; this.renderPlan(); return; }
+      if (!this.node) return;
+      if (a === 't-1' || a === 't+1') {
+        const period = this.elNow().el.period;
+        const dt = Number.isFinite(period) ? period / 360 : 60;   // one degree of the orbit
+        this.node.t = Math.max(this.t + 1, this.node.t + (a === 't+1' ? 1 : -1) * dt * (this.shift ? 0.1 : 1));
+      }
+      if (a === 'p-1') this.node.pro -= step;
+      if (a === 'p+1') this.node.pro += step;
+      if (a === 'r-1') this.node.rad -= step;
+      if (a === 'r+1') this.node.rad += step;
+      this.node.pro = Math.round(this.node.pro * 1e5) / 1e5; this.node.rad = Math.round(this.node.rad * 1e5) / 1e5;
+      this.renderPlan();
+    }
+    renderPlan() {
+      if (!this.o.nodes) return;
+      this.root.querySelectorAll('[data-step]').forEach(b => b.classList.toggle('on', +b.dataset.step === this.stepIdx));
+      this.root.querySelectorAll('[data-n]').forEach(b => { b.disabled = !this.node; });
+      if (!this.node) { this.nodeInfo.innerHTML = 'Click the orange path to place a burn.'; return; }
+      const n = this.node, dv = Math.hypot(n.pro, n.rad) * 1000;
+      this.nodeInfo.innerHTML = `node in <b style="color:#fff">${fmtTime(n.t - this.t)}</b> · prograde <b style="color:#fff">${fmt(n.pro * 1000, 1)}</b>${this.o.radial ? ` · radial <b style="color:#fff">${fmt(n.rad * 1000, 1)}</b>` : ''} · total <b style="color:#7fdcff">${fmt(dv, 1)} m/s</b>`;
+    }
+    onCanvasClick(e) {
+      if (!this.o.nodes || !this.frame) return;
+      const rect = this.canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let best = null, bd = 18;
+      const consider = pts => pts.forEach(p => {
+        if (p.t <= this.t + 1) return;
+        const [sx, sy] = this.toScreen(p, p.t), d = Math.hypot(sx - mx, sy - my);
+        if (d < bd) { bd = d; best = p; }
+      });
+      consider(this.predA.pts);
+      if (this.predB) consider(this.predB.pts);
+      if (!best) return;
+      if (this.node) this.node.t = best.t;
+      else this.node = { t: best.t, pro: 0, rad: 0 };
+      this.renderPlan();
+    }
+
+    /* ---------------- simulation ---------------- */
+    elNow() { return this.world.elementsAt(this.s, this.t); }
+    horizonFor(s, t) {
+      const { el } = this.world.elementsAt(s, t);
+      return Math.min(el.bound ? el.period * this.horizonOrbits : this.maxHorizon, this.maxHorizon);
+    }
+    dvLeft() { return this.dvBudget - this.dvUsed; }
+
+    applyImpulse(pro, rad) {
+      let mag = Math.hypot(pro, rad);
+      const left = this.dvLeft();
+      if (mag > left) {
+        if (left <= 1e-9) { this.showBanner('Out of fuel: your Δv budget is spent.', true); return; }
+        const k = left / mag; pro *= k; rad *= k; mag = left;
+      }
+      this.s = this.world.burn(this.s, this.t, pro, rad);
+      this.dvUsed += mag;
+    }
+
+    advance(T) {
+      let steps = 0;
+      const end = this.t + T;
+      while (this.t < end - 1e-9 && steps++ < 4000) {
+        let dt = Math.min(this.world.dtFor(this.s, this.t), end - this.t);
+        let atNode = false;
+        if (this.node && this.t + dt >= this.node.t) { dt = Math.max(0, this.node.t - this.t); atNode = true; }
+        if (dt > 0) { this.s = this.world.rk4(this.s, this.t, dt); this.t += dt; }
+        if (atNode) {
+          this.ghost = this.predA.pts.slice();
+          this.applyImpulse(this.node.pro, this.node.rad);
+          this.node = null; this.nodesExecuted++; this.warpToNode = false; this.lastNodeT = this.t;
+          this.speedAfterBurn = this.elNow().el.v;
+          this.renderPlan();
+          return;   // stop this frame's advance at the burn
+        }
+        const h = this.world.hit(this.s, this.t);
+        if (h) { this.crashed = true; this.setThrust([0, 0]); this.showBanner(`Impact on the ${h.name}. Press Reset to try again.`, true); return; }
+        this.trailT += dt;
+        if (this.trailT > 60) { this.trailT = 0; this.trail.push({ x: this.s.x, y: this.s.y, t: this.t }); if (this.trail.length > 1500) this.trail.shift(); }
+      }
+    }
+
+    predict() {
+      const w = this.world;
+      if (this.node && this.node.t > this.t) {
+        this.predA = w.propagate(this.s, this.t, this.node.t - this.t);
+        const last = this.predA.pts[this.predA.pts.length - 1];
+        if (this.predA.hit) { this.predB = null; this.nodeState = null; }
+        else {
+          this.nodeState = w.burn(last, last.t, this.node.pro, this.node.rad);
+          this.predB = w.propagate(this.nodeState, last.t, this.horizonFor(this.nodeState, last.t));
+        }
+      } else {
+        this.predA = w.propagate(this.s, this.t, this.horizonFor(this.s, this.t));
+        this.predB = null; this.nodeState = null;
+      }
+      // Closest approach to the Moon or the target, on the planned path if there is one.
+      const pts = (this.predB || this.predA).pts, hit = (this.predB || this.predA).hit;
+      this.closest = null;
+      if (w.moon || w.target) {
+        let best = null;
+        for (const p of pts) {
+          const [bx, by] = w.moon ? w.moonPos(p.t) : w.targetPos(p.t);
+          const d = Math.hypot(p.x - bx, p.y - by);
+          if (!best || d < best.dist) best = { dist: d, p };
+        }
+        if (best) {
+          const [bvx, bvy] = w.moon ? w.moonVel(best.p.t) : w.targetVel(best.p.t);
+          this.closest = {
+            dist: best.dist, alt: w.moon ? best.dist - MOON.radius : best.dist,
+            t: best.p.t, dt: best.p.t - this.t, p: best.p,
+            relSpeed: Math.hypot(best.p.vx - bvx, best.p.vy - bvy),
+            hit: w.moon && hit === MOON,
+          };
+        }
+      }
+    }
+
+    info() {
+      const { body, el } = this.elNow(), w = this.world;
+      const i = {
+        ref: body.name, el, bound: el.bound, alt: el.r - body.radius, speed: el.v,
+        peAlt: el.rp - body.radius, apAlt: el.ra - body.radius,
+        dvUsed: this.dvUsed * 1000, dvLeft: this.dvLeft() * 1000, burning: this.burning, t: this.t,
+        node: this.node ? { ...this.node, proMs: this.node.pro * 1000, radMs: this.node.rad * 1000 } : null,
+        nodesExecuted: this.nodesExecuted, crashed: this.crashed, closest: this.closest,
+        speedAfterBurn: this.speedAfterBurn, nodeAfter: null,
+      };
+      if (this.nodeState) {
+        const ns = w.elementsAt(this.nodeState, this.node.t);
+        i.nodeAfter = { ref: ns.body.name, bound: ns.el.bound, peAlt: ns.el.rp - ns.body.radius, apAlt: ns.el.ra - ns.body.radius };
+      }
+      if (w.target) {
+        const [tx, ty] = w.targetPos(this.t), [tvx, tvy] = w.targetVel(this.t);
+        i.targetDist = Math.hypot(this.s.x - tx, this.s.y - ty);
+        i.targetRelSpeed = Math.hypot(this.s.vx - tvx, this.s.vy - tvy);
+      }
+      return i;
+    }
+
+    loop(ts) {
+      const dtReal = this.last == null ? 0 : Math.min(0.05, (ts - this.last) / 1000);
+      this.last = ts;
+      if (!this.crashed) {
+        const [tp, tr] = this.thrust;
+        if (tp || tr) {
+          if (!this.burning) { this.ghost = this.predA.pts.slice(); this.burning = true; }
+          const rate = ((this.fine || this.shift) ? this.fineRate : this.burnRate) * dtReal;
+          if (tp < 0) {   // never reverse direction with a retrograde burn
+            const v = this.elNow().el.v;
+            this.applyImpulse(-Math.min(rate, Math.max(0, v - 1e-4)), 0);
+          } else this.applyImpulse(tp * rate, tr * rate);
+        } else {
+          if (this.burning) { this.burning = false; this.speedAfterBurn = this.elNow().el.v; }
+          if (this.warpToNode && this.node) {
+            const left = this.node.t - this.t;
+            this.advance(left < 20 ? left : Math.max(left * 0.12, this.warps[this.warpIdx] * dtReal));
+          } else if (!this.paused) this.advance(this.warps[this.warpIdx] * dtReal);
+        }
+      }
+      this.predict();
+      this.checkGoals();
+      this.draw();
+      this.updateHud();
+      if (this.node) this.renderPlan();
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    renderGoals() {
+      if (!this.goalDefs.length) return;
+      const cur = this.goals.findIndex(g => !g.done);
+      this.goalsEl.innerHTML = this.goals.map((g, i) =>
+        `<li class="${g.done ? 'done' : i === cur ? 'current' : ''}">${g.text}${g.noteHtml ? `<span class="note">${g.noteHtml}</span>` : ''}</li>`).join('');
+    }
+    checkGoals() {
+      if (this.crashed) return;
+      const idx = this.goals.findIndex(g => !g.done);
+      if (idx < 0) return;
+      const g = this.goals[idx], info = this.info();
+      if (g.check(info, this)) {
+        g.done = true;
+        g.noteHtml = typeof g.note === 'function' ? g.note(info, this) : (g.note || '');
+        this.renderGoals(); this.onGoal(idx, info);
+        if (this.goals.every(x => x.done)) this.showBanner('All goals complete. It is a sandbox now: keep experimenting.');
+      }
+    }
+
+    /* ---------------- drawing ---------------- */
+    viewBody() {
+      if (this.viewMode === 'earth' || !this.world.moon) return EARTH;
+      if (this.viewMode === 'moon') return MOON;
+      return this.world.refBody(this.s, this.t);
+    }
+    toFrame(p, t) { const [bx, by] = this.world.bodyPos(this.frame.body, t); return [p.x - bx, p.y - by]; }
+    toScreen(p, t) { const [fx, fy] = this.toFrame(p, t), f = this.frame; return [f.cx + fx * f.sc, f.cy - fy * f.sc]; }
+
+    draw() {
+      const c = this.canvas, dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      const g = this.ctx, w = this.world; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = '#0a0e1a'; g.fillRect(0, 0, W, H);
+      for (const [sx, sy, b] of this.stars) { g.fillStyle = `rgba(255,255,255,${0.12 + b * 0.4})`; g.fillRect(sx * W, sy * H, b > 0.85 ? 1.6 : 1, b > 0.85 ? 1.6 : 1); }
+
+      const vb = this.viewBody();
+      this.frame = { body: vb, cx: W / 2, cy: H / 2, sc: 1 };
+      // Fit the predicted path.
+      let ext = vb.radius * 1.5;
+      const consider = (p, t) => { const [fx, fy] = this.toFrame(p, t), d = Math.hypot(fx, fy); if (vb !== MOON || d < MOON.soi * 1.3) ext = Math.max(ext, d); };
+      consider(this.s, this.t);
+      for (const pr of [this.predA, this.predB]) if (pr) for (let k = 0; k < pr.pts.length; k += 3) consider(pr.pts[k], pr.pts[k].t);
+      if (w.target && vb === EARTH) ext = Math.max(ext, w.target.r);
+      const target = (Math.min(W, H) / 2 * 0.9) / (ext * 1.06 * this.zoom);
+      this.ext = this.ext == null ? target : this.ext * Math.pow(target / this.ext, 0.1);
+      this.frame.sc = this.ext;
+      const f = this.frame, sc = f.sc;
+      const P = (p, t) => this.toScreen(p, t);
+      const font = getComputedStyle(this.root).fontFamily;
+      g.font = '11px ' + font;
+
+      const drawBody = (b, t, alpha = 1) => {
+        const [x, y] = P({ x: w.bodyPos(b, t)[0], y: w.bodyPos(b, t)[1] }, t);
+        const pr = Math.max(b.radius * sc, 2.5);
+        const gr = g.createRadialGradient(x - pr * .35, y - pr * .35, pr * .1, x, y, pr);
+        gr.addColorStop(0, b.c0); gr.addColorStop(1, b.c1);
+        g.globalAlpha = alpha; g.beginPath(); g.arc(x, y, pr, 0, 7); g.fillStyle = gr; g.fill(); g.globalAlpha = 1;
+        return [x, y, pr];
+      };
+      const line = (pts, style, width, dash) => {
+        if (!pts || pts.length < 2) return;
+        g.beginPath(); g.setLineDash(dash || []); g.lineWidth = width; g.strokeStyle = style;
+        pts.forEach((p, k) => { const [x, y] = P(p, p.t); k ? g.lineTo(x, y) : g.moveTo(x, y); });
+        g.stroke(); g.setLineDash([]);
+      };
+
+      if (w.moon && vb === EARTH) {   // Moon's orbit and sphere of influence
+        g.beginPath(); g.setLineDash([2, 6]); g.strokeStyle = 'rgba(200,200,220,.18)'; g.lineWidth = 1;
+        g.arc(f.cx, f.cy, MOON.a * sc, 0, 7); g.stroke(); g.setLineDash([]);
+      }
+      if (w.moon) {
+        const [mx, my] = P({ x: w.moonPos(this.t)[0], y: w.moonPos(this.t)[1] }, this.t);
+        g.beginPath(); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(180,200,255,.16)'; g.arc(mx, my, MOON.soi * sc, 0, 7); g.stroke(); g.setLineDash([]);
+      }
+      if (w.target && vb === EARTH) {
+        g.beginPath(); g.strokeStyle = 'rgba(120,230,160,.16)'; g.lineWidth = 1; g.arc(f.cx, f.cy, w.target.r * sc, 0, 7); g.stroke();
+      }
+      drawBody(EARTH, this.t);
+      let moonScreen = null;
+      if (w.moon) moonScreen = drawBody(MOON, this.t);
+
+      line(this.trail, 'rgba(120,200,255,.25)', 1.4);
+      if (this.ghost) line(this.ghost, 'rgba(160,170,200,.5)', 1.2, [5, 6]);
+      line(this.predA.pts, this.crashed ? 'rgba(255,120,100,.5)' : '#f6b26b', 2);
+      if (this.predB) line(this.predB.pts, '#7fdcff', 2);
+
+      const xMark = (x, y, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); };
+      for (const pr of [this.predA, this.predB]) if (pr && pr.hit && !this.crashed) { const p = pr.pts[pr.pts.length - 1]; const [x, y] = P(p, p.t); xMark(x, y, '#ff6b5a'); }
+
+      // Periapsis / apoapsis markers for the current orbit (and the planned one).
+      const markers = (state, t, colPe, colAp) => {
+        const { body, el } = w.elementsAt(state, t);
+        if (body !== vb || el.e < 0.003) return;
+        const sgn = el.h >= 0 ? 1 : -1;
+        const at = (r, th) => { const ang = el.argp + sgn * th, bp = w.bodyPos(body, this.t); return [{ x: bp[0] + r * Math.cos(ang), y: bp[1] + r * Math.sin(ang) }, ang]; };
+        const put = (r, th, label, col) => {
+          const [p, ang] = at(r, th), [x, y] = P(p, this.t);
+          g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fillStyle = col; g.fill();
+          const ox = Math.cos(ang) * 13, oy = -Math.sin(ang) * 13;
+          g.textAlign = ox >= 0 ? 'left' : 'right'; g.textBaseline = 'middle'; g.fillText(label, x + ox, y + oy);
+        };
+        if (el.rp > body.radius) put(el.rp, 0, `Pe ${fmt(el.rp - body.radius)} km`, colPe);
+        if (el.bound && el.ra < 1.5e6) put(el.ra, Math.PI, `Ap ${fmt(el.ra - body.radius)} km`, colAp);
+      };
+      if (!this.crashed) {
+        if (!this.nodeState) markers(this.s, this.t, '#9fd3ff', '#ffd29a');
+        else markers(this.nodeState, this.node.t, '#7fdcff', '#7fdcff');
+      }
+
+      // Closest approach.
+      if (this.closest && !this.crashed) {
+        const ca = this.closest, [sx, sy] = P(ca.p, ca.t);
+        if (w.moon) {
+          if (vb === EARTH && ca.dist < MOON.soi * 1.5) {
+            const mp = w.moonPos(ca.t), [gx, gy] = P({ x: mp[0], y: mp[1] }, ca.t);
+            g.beginPath(); g.arc(gx, gy, Math.max(MOON.radius * sc, 2.5), 0, 7); g.strokeStyle = 'rgba(222,218,210,.7)'; g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]);
+            g.fillStyle = 'rgba(222,218,210,.8)'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText('Moon at encounter', gx + 8, gy - 6);
+          }
+        } else if (w.target) {
+          const tp = w.targetPos(ca.t), [gx, gy] = P({ x: tp[0], y: tp[1] }, ca.t);
+          g.strokeStyle = 'rgba(120,230,160,.8)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(sx, sy); g.lineTo(gx, gy); g.stroke(); g.setLineDash([]);
+          g.strokeStyle = 'rgba(120,230,160,.9)'; g.strokeRect(gx - 4, gy - 4, 8, 8);
+          g.fillStyle = 'rgba(120,230,160,.95)'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(`closest ${fmt(ca.dist, 1)} km`, gx + 8, gy + 6);
+        }
+        g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
+      }
+
+      // Target satellite now.
+      if (w.target) {
+        const tp = w.targetPos(this.t), [x, y] = P({ x: tp[0], y: tp[1] }, this.t);
+        g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = '#78e6a0'; g.fillRect(-4, -4, 8, 8); g.restore();
+        g.fillStyle = '#78e6a0'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText('target', x + 7, y - 4);
+      }
+
+      // Node marker.
+      if (this.node && this.predA.pts.length) {
+        const p = this.predA.pts[this.predA.pts.length - 1], [x, y] = P(p, p.t);
+        g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.strokeStyle = '#7fdcff'; g.lineWidth = 2; g.strokeRect(-6, -6, 12, 12); g.restore();
+        g.fillStyle = '#7fdcff'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('burn', x + 9, y + 6);
+      }
+
+      // Moon direction arrow when it is off-screen.
+      if (w.moon && vb === EARTH && moonScreen) {
+        const [mx, my] = moonScreen;
+        if (mx < 0 || mx > W || my < 0 || my > H) {
+          const a = Math.atan2(my - f.cy, mx - f.cx), rr = Math.min(W, H) / 2 - 22;
+          const ax = f.cx + Math.cos(a) * rr, ay = f.cy + Math.sin(a) * rr;
+          g.save(); g.translate(ax, ay); g.rotate(a); g.fillStyle = '#dedad2';
+          g.beginPath(); g.moveTo(10, 0); g.lineTo(-4, -6); g.lineTo(-4, 6); g.fill(); g.restore();
+          g.fillStyle = '#dedad2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Moon', ax - Math.cos(a) * 22, ay - Math.sin(a) * 16);
+        }
+      }
+
+      // Ship.
+      const s = this.s, [sx, sy] = P(s, this.t), r = w.rel(s, this.t, vb);
+      const ang = Math.atan2(-r.vy, r.vx);
+      g.save(); g.translate(sx, sy); g.rotate(ang);
+      if (this.burning) {
+        const fl = 10 + Math.random() * 6, [tp, tr] = this.thrust;
+        g.fillStyle = tp > 0 ? '#ffb04a' : '#7ab8ff'; g.beginPath();
+        if (tp > 0) { g.moveTo(-5, -3); g.lineTo(-5 - fl, 0); g.lineTo(-5, 3); }
+        else if (tp < 0) { g.moveTo(7, -3); g.lineTo(7 + fl, 0); g.lineTo(7, 3); }
+        else { const sgn = tr > 0 ? 1 : -1; g.moveTo(-3, sgn * 4); g.lineTo(0, sgn * (4 + fl)); g.lineTo(3, sgn * 4); }
+        g.fill();
+      }
+      g.beginPath(); g.moveTo(8, 0); g.lineTo(-5, -5); g.lineTo(-3, 0); g.lineTo(-5, 5); g.closePath();
+      g.fillStyle = this.crashed ? '#ff6b5a' : '#fff'; g.fill(); g.restore();
+
+      // Scale bar.
+      const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m < 2 ? 1 : m < 5 ? 2 : 5) * p; };
+      const km = nice(100 / sc), px = km * sc;
+      g.strokeStyle = 'rgba(200,210,235,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(W - 14 - px, H - 50); g.lineTo(W - 14, H - 50); g.stroke();
+      g.fillStyle = 'rgba(200,210,235,.75)'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(`${fmt(km)} km`, W - 14, H - 53);
+    }
+
+    updateHud() {
+      const i = this.info(), w = this.world;
+      const row = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
+      const body = i.ref === 'Moon' ? MOON : EARTH;
+      const pe = i.el.rp < body.radius ? `<span class="warn">${fmt(i.peAlt)} km (below surface!)</span>` : `${fmt(i.peAlt)} km`;
+      const ap = i.bound ? `${fmt(i.apAlt)} km` : '<span class="warn">∞ (escaping)</span>';
+      let L = (w.moon ? `<div class="hd">orbiting the ${i.ref}</div>` : '') +
+        row('Altitude', `${fmt(i.alt)} km`) + row('Speed', `${fmt(i.speed, 3)} km/s`) +
+        row('Periapsis', pe) + row('Apoapsis', ap) + row('Period', fmtTime(i.el.period)) +
+        row('Δv used', `${fmt(i.dvUsed)} m/s`) +
+        (Number.isFinite(this.dvBudget) ? row('Δv left', `<span class="${i.dvLeft < 200 ? 'warn' : ''}">${fmt(i.dvLeft)} m/s</span>`) : '') +
+        row('Time', `${fmtTime(this.t)}${this.burning ? ' · <span style="color:#f6b26b">BURN</span>' : this.paused ? ' · paused' : ''}`);
+      let R = '';
+      if (w.target) {
+        R += `<div class="hd">target</div>` + row('Distance', `${fmt(i.targetDist, 1)} km`) + row('Rel. speed', `${fmt(i.targetRelSpeed * 1000, 1)} m/s`);
+        if (i.closest) R += row('Closest', `<span class="cy">${fmt(i.closest.dist, 1)} km</span> in ${fmtTime(i.closest.dt)}`);
+      }
+      if (i.nodeAfter) {
+        R += `<div class="hd">after the planned burn (${i.nodeAfter.ref})</div>` +
+          row('Periapsis', `<span class="cy">${fmt(i.nodeAfter.peAlt)} km</span>`) +
+          row('Apoapsis', `<span class="cy">${i.nodeAfter.bound ? fmt(i.nodeAfter.apAlt) + ' km' : '∞'}</span>`);
+      }
+      if (w.moon && i.closest) {
+        const ca = i.closest;
+        R += `<div class="hd">closest to the Moon</div>` +
+          (ca.hit ? row('Altitude', '<span class="warn">IMPACT</span>') : row('Altitude', `<span class="${ca.dist < MOON.soi ? 'ok' : ''}">${fmt(ca.alt)} km</span>`)) +
+          row('In', fmtTime(ca.dt));
+      }
+      this.hudL.innerHTML = L; this.hudR.innerHTML = R;
+      this.warpEl.textContent = this.warpToNode ? '→ node' : `×${fmt(this.warps[this.warpIdx])}`;
+    }
+  }
+
+  /* State arriving at the Moon on a hyperbola: v_inf km/s, periapsis altitude periAlt km,
+     starting dist km from the Moon's centre, coming from the Earth side. Ship circles the Moon counter-clockwise. */
+  function approachMoon({ phase0 = 0, periAlt = 110, vinf = 0.85, dist = 15000, offset = 0.35 }) {
+    const w = new World({ moon: { phase0 } });
+    const mu = MOON.mu, rp = MOON.radius + periAlt;
+    const v0 = Math.sqrt(vinf * vinf + 2 * mu / dist), h = rp * Math.sqrt(vinf * vinf + 2 * mu / rp);
+    const vt = h / dist, vr = -Math.sqrt(Math.max(0, v0 * v0 - vt * vt));
+    const psi = phase0 + Math.PI + offset;   // Earth-facing side of the Moon
+    const ux = Math.cos(psi), uy = Math.sin(psi), wx = -uy, wy = ux;
+    const [mx, my] = w.moonPos(0), [mvx, mvy] = w.moonVel(0);
+    return { x: mx + dist * ux, y: my + dist * uy, vx: mvx + vr * ux + vt * wx, vy: mvy + vr * uy + vt * wy };
+  }
+
+  Object.assign(SpaceSim, { EARTH, MOON, World, circular, elements, hohmannDv, approachMoon, fmt, fmtTime });
+  global.SpaceSim = SpaceSim;
+})(window);
+
+</script>
+<script>/* quiz.js */
+/* quiz.js — reusable quiz widget.
+ *
+ *   new Quiz(rootEl, questions, { mode: 'check' | 'predict' })
+ *
+ * questions: [{ q: 'html', options: ['...', ...], answer: index, explain: 'html' }]
+ *
+ * mode 'check'   – immediate feedback on click, score shown when all are answered.
+ * mode 'predict' – the learner commits to a guess; the truth is shown later by
+ *                  calling quiz.reveal(i) (e.g. when a simulator goal is reached).
+ *
+ * Authoring rule: keep every option the same number of words, and vary the
+ * position of the correct answer. Options are shown in the order given.
+ */
+(function (global) {
+  'use strict';
+
+  const css = `
+  .quiz { margin: 1.5rem 0; }
+  .quiz .q { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1rem; }
+  .quiz .q-num { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; }
+  .quiz .q-text { margin: .2rem 0 .8rem; }
+  .quiz .opts { display: grid; gap: .45rem; }
+  .quiz button.opt {
+    font: inherit; font-size: .95rem; text-align: left; color: var(--ink);
+    background: transparent; border: 1px solid var(--rule); border-radius: 6px;
+    padding: .5rem .75rem; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .quiz button.opt:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz button.opt:disabled { cursor: default; }
+  .quiz button.opt.chosen { border-color: var(--ink-soft); background: var(--note-bg); }
+  .quiz button.opt.right { border-color: var(--good); background: var(--good-soft); }
+  .quiz button.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .quiz .fb { font-size: .9rem; margin-top: .7rem; color: var(--ink-soft); }
+  .quiz .fb:empty { display: none; }
+  .quiz .fb b.ok { color: var(--good); }
+  .quiz .fb b.no { color: var(--bad); }
+  .quiz .score { font-family: var(--mono); font-size: .8rem; color: var(--ink-soft); }
+  `;
+  if (!document.getElementById('quiz-css')) {
+    const s = document.createElement('style'); s.id = 'quiz-css'; s.textContent = css; document.head.appendChild(s);
+  }
+
+  class Quiz {
+    constructor(root, questions, opts = {}) {
+      this.root = root; this.questions = questions; this.mode = opts.mode || 'check';
+      this.label = opts.label || (this.mode === 'predict' ? 'Prediction' : 'Question');
+      this.choices = new Array(questions.length).fill(null);
+      this.revealed = new Array(questions.length).fill(false);
+      this.render();
+    }
+
+    render() {
+      this.root.classList.add('quiz');
+      this.root.innerHTML = '';
+      this.cards = this.questions.map((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'q';
+        card.innerHTML = `<div class="q-num">${this.label} ${i + 1}</div><div class="q-text">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+        const opts = card.querySelector('.opts');
+        q.options.forEach((o, j) => {
+          const b = document.createElement('button');
+          b.className = 'opt'; b.type = 'button'; b.innerHTML = o;
+          b.addEventListener('click', () => this.choose(i, j));
+          opts.appendChild(b);
+        });
+        this.root.appendChild(card);
+        return card;
+      });
+      if (this.mode === 'check') {
+        this.scoreEl = document.createElement('p'); this.scoreEl.className = 'score';
+        this.root.appendChild(this.scoreEl);
+      }
+    }
+
+    choose(i, j) {
+      if (this.choices[i] !== null) return;
+      this.choices[i] = j;
+      const btns = this.cards[i].querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      btns[j].classList.add('chosen');
+      if (this.mode === 'check') this.reveal(i);
+      else this.cards[i].querySelector('.fb').innerHTML = 'Locked in. Now go and test it in the simulator.';
+    }
+
+    reveal(i) {
+      if (this.revealed[i]) return;
+      const q = this.questions[i], j = this.choices[i];
+      const card = this.cards[i];
+      const btns = card.querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      this.revealed[i] = true;
+      btns[q.answer].classList.add('right');
+      let verdict;
+      if (j === null) verdict = '<b>Answer:</b> ';
+      else if (j === q.answer) verdict = '<b class="ok">Correct.</b> ';
+      else { btns[j].classList.add('wrong'); verdict = '<b class="no">Not quite.</b> '; }
+      if (this.mode === 'predict' && j !== null) verdict = (j === q.answer ? '<b class="ok">Your prediction was right.</b> ' : '<b class="no">Your prediction was off. That surprise is worth remembering.</b> ');
+      card.querySelector('.fb').innerHTML = verdict + (q.explain || '');
+      if (this.mode === 'check') this.updateScore();
+    }
+
+    updateScore() {
+      const answered = this.choices.filter(c => c !== null).length;
+      if (answered < this.questions.length) { this.scoreEl.textContent = `${answered} of ${this.questions.length} answered`; return; }
+      const right = this.choices.filter((c, i) => c === this.questions[i].answer).length;
+      this.scoreEl.textContent = `Score: ${right} / ${this.questions.length}. ` +
+        (right === this.questions.length ? 'Come back tomorrow and try again from memory.' : 'Reload the page tomorrow and retry the ones you missed.');
+    }
+  }
+
+  global.Quiz = Quiz;
+})(window);
+
+</script>
+</head>
+<body>
+<main>
+
+<header class="lesson-head">
+  <div class="kicker">Lesson 5 · Getting to the Moon · ~15 minutes</div>
+  <h1>Brake to be captured</h1>
+  <p class="subtitle">Lunar orbit insertion: you arrive too fast to stay, so you slow down at the lowest point.</p>
+</header>
+
+<p><b>Your win today:</b> you will turn a fly-past into a ~110&nbsp;km lunar orbit, then lower one side of that orbit to 15&nbsp;km. That is the same burn sequence as Apollo 11, and it puts you where the landing starts.</p>
+
+<h2>Warm-up</h2>
+<div id="warm"></div>
+
+<h2>The idea</h2>
+
+<p>You fall towards the Moon, picking up speed as you go. Relative to the Moon, you are on a <b>hyperbola</b>, an open path whose apoapsis is infinite, so you would swing round once and leave. To stay, you have to lose enough speed that the Moon's gravity can hold you. This burn is <b>lunar orbit insertion (LOI)</b>.</p>
+
+<p class="margin">Wikipedia's description of the Oberth effect: a spacecraft “falls into a gravity well and then uses its engines to further accelerate.” Braking works the same way in reverse. <a href="https://en.wikipedia.org/wiki/Oberth_effect">Oberth effect</a></p>
+
+<p>The Lesson 1 rules still apply, now with the Moon as the body you orbit. Burn retrograde at periapsis, and the far side, which is infinitely far away on a hyperbola, comes down. Periapsis is the best place for it because you are moving fastest there, and a burn changes your orbital energy most where you are fastest. This is called the <b>Oberth effect</b>.</p>
+
+<p>Apollo 11 did it in two steps. LOI-1 removed about 889&nbsp;m/s and left an orbit of roughly 111 × 314&nbsp;km. Four hours later LOI-2 removed about 48&nbsp;m/s, leaving roughly 101 × 122&nbsp;km. Later, the lunar module's descent orbit insertion burn of about 23&nbsp;m/s dropped its periapsis to about 15&nbsp;km (<a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11g_Lunar_Orbit_Phase.htm">NASA SP-4029</a>; <a href="https://en.wikipedia.org/wiki/Apollo_Lunar_Module">Apollo LM</a>).</p>
+
+<div class="idea">
+  <p>You arrive on an open path. To be captured, <b>burn retrograde at periapsis</b>: it is the opposite-side rule, plus the Oberth effect.</p>
+</div>
+
+<dl class="terms">
+  <dt>Hyperbolic trajectory</dt><dd>An open path that passes a body once and leaves. The HUD shows the apoapsis as ∞.</dd>
+  <dt>Capture</dt><dd>Losing enough speed that your path closes into an orbit around the new body.</dd>
+  <dt>Oberth effect</dt><dd>A burn changes your orbital energy most where you move fastest, at periapsis.</dd>
+</dl>
+
+<h2>Predict first</h2>
+<div id="predict"></div>
+
+<h2>Fly it</h2>
+<p>You start about 15,000&nbsp;km from the Moon, inbound on a path like the one from Lesson 4. You can burn by hand (time freezes while you hold the button) or plan a node at the periapsis marker. Budget: 1,200&nbsp;m/s.</p>
+
+<div id="sim"></div>
+
+<p class="margin">Slow the warp down as the Pe marker approaches; one lap of a low lunar orbit takes about two hours. Using a node at Pe is the precise way to do it.</p>
+
+<h2>What just happened</h2>
+<p>You were captured, made the orbit round, then dropped one side of it to 15&nbsp;km: LOI-1, LOI-2 and DOI. Compare your Δv with Apollo's figures above. At the 15&nbsp;km low point you are moving at about 1.7&nbsp;km/s. Next you have to cancel almost all of that speed without hitting the ground, starting with a simpler problem in Lesson 6.</p>
+
+<h2>Check yourself</h2>
+<div id="check"></div>
+
+<div class="box source">
+  <h3>Primary source</h3>
+  <p><a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11g_Lunar_Orbit_Phase.htm">NASA SP-4029, “Apollo 11: Lunar Orbit Phase”</a>. Find the LOI-1, LOI-2 and descent orbit insertion rows and compare them with your burns (about 5 minutes). The numbers are in ft/s and nautical miles: 1&nbsp;ft/s = 0.305&nbsp;m/s and 1&nbsp;nmi = 1.852&nbsp;km.</p>
+</div>
+
+<div class="box ask">
+  <h3>Ask your teacher</h3>
+  <p>Ask me in the terminal. Some questions to try: “Why do low lunar orbits slowly go wrong over months?” or “What would it cost to capture without using the Oberth effect?”</p>
+</div>
+
+<nav class="course">
+  <a href="0004-aim-for-the-moon.html">← Lesson 4: Aim for the Moon</a>
+  <span>Reference: Moon mission</span>
+  <a href="0006-hovering-is-expensive.html">Lesson 6: Hovering is expensive →</a>
+</nav>
+</main>
+
+<script>
+const { fmt, fmtTime } = SpaceSim;
+
+new Quiz(document.getElementById('warm'), [
+  { q: 'The Moon moves about 13° a day. During a three-day coast it moves about…', options: ['13 degrees', '90 degrees', '180 degrees', '40 degrees'], answer: 3, explain: 'About 40°. That is why you aim ahead of it (Lesson 4).' },
+  { q: 'Burning <b>retrograde at periapsis</b> lowers…', options: ['Neither point', 'The apoapsis', 'The periapsis'], answer: 1, explain: 'It lowers the opposite side (Lesson 1). Today you use it to capture.' }
+], { label: 'Warm-up' });
+
+const predict = new Quiz(document.getElementById('predict'), [
+  { q: 'You arrive at the Moon and do nothing. What happens?', options: ['You fall into lunar orbit', 'You swing past and leave', 'You crash into the Moon'], answer: 1, explain: 'You are on a hyperbola: you whip round the Moon once and leave.' },
+  { q: 'To be captured, which way do you burn, and where?', options: ['Prograde, at closest approach', 'Retrograde, while still far away', 'Retrograde, at closest approach'], answer: 2, explain: 'Retrograde at periapsis: the opposite side comes down from infinity, and the Oberth effect makes it cheapest there.' }
+], { mode: 'predict' });
+
+new SpaceSim(document.getElementById('sim'), {
+  initial: SpaceSim.approachMoon({ phase0: 0 }),
+  moon: { phase0: 0 }, nodes: true, dvBudget: 1200,
+  maxHorizon: 86400, horizonOrbits: 1.05, warps: [1, 10, 60, 300, 1200, 5000], warpIdx: 3,
+  goals: [
+    { text: 'Get captured: burn <b>retrograde</b> at periapsis until your Moon apoapsis is <b>under 500 km</b> (keep periapsis above 30 km).',
+      check: i => i.ref === 'Moon' && i.bound && i.apAlt < 500 && i.peAlt > 30 && !i.burning,
+      note: i => `Captured: ${fmt(i.peAlt)} × ${fmt(i.apAlt)} km for ${fmt(i.dvUsed)} m/s. Apollo 11’s LOI-1 took 889 m/s to reach ~111 × 314 km.` },
+    { text: 'Round it off: at the next periapsis, burn retrograde again until apoapsis is <b>under 130 km</b> (periapsis above 80 km).',
+      check: i => i.ref === 'Moon' && i.bound && i.apAlt < 130 && i.peAlt > 80 && !i.burning,
+      note: i => `Low lunar orbit: ${fmt(i.peAlt)} × ${fmt(i.apAlt)} km, one lap every ${fmtTime(i.el.period)}. Total so far: ${fmt(i.dvUsed)} m/s.` },
+    { text: 'Prepare to land: burn retrograde on one side to drop the <b>other</b> side to <b>15 km</b> (±3).',
+      check: i => i.ref === 'Moon' && i.bound && i.peAlt > 12 && i.peAlt < 18 && i.apAlt > 60 && !i.burning,
+      note: i => `Descent orbit: ${fmt(i.peAlt)} × ${fmt(i.apAlt)} km. Apollo 11’s lunar module did this with about 23 m/s. Lessons 6–7 start at that 15 km low point.` }
+  ],
+  onGoal: n => { if (n === 0) { predict.reveal(0); predict.reveal(1); } }
+});
+
+new Quiz(document.getElementById('check'), [
+  { q: 'You arrive at the Moon on a hyperbola. To be captured, you must…', options: ['Gain speed relative to the Moon', 'Lose speed relative to the Moon', 'Aim at the Moon’s exact centre'], answer: 1, explain: 'Capture means losing enough speed that your path closes into an orbit.' },
+  { q: 'Why burn at periapsis rather than farther out?', options: ['The Moon’s gravity switches off there', 'Earth’s gravity is strongest right there', 'It is the only legal spot', 'You’re fastest there, so it’s cheapest'], answer: 3, explain: 'This is the Oberth effect: a burn changes your orbital energy most where you move fastest.' },
+  { q: 'After capture your orbit is 110 × 400 km. To make it circular at 110 km, you…', options: ['Burn retrograde at periapsis', 'Burn prograde at periapsis', 'Burn retrograde at apoapsis', 'Burn prograde at apoapsis'], answer: 0, explain: 'You want to lower the apoapsis, so burn retrograde on the opposite side, at periapsis.' },
+  { q: 'Apollo 11’s first lunar orbit insertion burn removed about…', options: ['90 m/s', '3,000 m/s', '890 m/s', '8,900 m/s'], answer: 2, explain: 'About 889 m/s (2,917.5 ft/s), followed by a 48 m/s trim.' }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Regex Patterns</title>
+<style>/* course.css */
+/* Regex course — shared stylesheet. Every lesson and reference doc links this. */
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --bg: #fffdf8;
+  --surface: #f6f2e9;
+  --ink: #1f1c17;
+  --muted: #6b645a;
+  --rule: #ddd5c6;
+  --accent: #b3401e;
+  --code-bg: #efe9dc;
+  --m0: #ffd76a;
+  --m1: #a8e0b8;
+  --ok: #2f7d4a;
+  --bad: #b3261e;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1815; --surface: #24211d; --ink: #ece6da; --muted: #a39b8e;
+    --rule: #3a352e; --accent: #f08a5d; --code-bg: #2d2924;
+    --m0: #8a6a12; --m1: #2e6b45; --ok: #6cc28a; --bad: #f07a70;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1815; --surface: #24211d; --ink: #ece6da; --muted: #a39b8e;
+  --rule: #3a352e; --accent: #f08a5d; --code-bg: #2d2924;
+  --m0: #8a6a12; --m1: #2e6b45; --ok: #6cc28a; --bad: #f07a70;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); font-size: 19px; line-height: 1.6;
+}
+main { max-width: 42rem; margin: 0 auto; padding: 3rem 16px 5rem; }
+
+/* Typography */
+.kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+h1 { font-size: 2.3rem; line-height: 1.15; font-weight: 600; margin: .3rem 0 1rem; }
+h2 { font-size: 1.4rem; font-weight: 600; margin: 3rem 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.1rem; margin: 2rem 0 .4rem; }
+p, li { max-width: 38rem; }
+.lede { font-size: 1.2rem; color: var(--muted); font-style: italic; }
+a { color: var(--accent); text-underline-offset: 2px; }
+code, kbd { font-family: var(--mono); font-size: .86em; background: var(--code-bg); padding: .08em .35em; border-radius: 4px; }
+sup.cite a { text-decoration: none; font-size: .75em; }
+.aside { border-left: 3px solid var(--accent); background: var(--surface); padding: .8rem 1.1rem; margin: 1.5rem 0; border-radius: 0 6px 6px 0; }
+.aside p { margin: .3rem 0; }
+.win { border: 1px solid var(--rule); border-radius: 8px; padding: .9rem 1.1rem; background: var(--surface); }
+.readaloud { font-family: var(--mono); font-size: .95rem; display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1.2rem; margin: 1rem 0; }
+.readaloud span:nth-child(odd) { color: var(--accent); font-weight: 600; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+nav.course { font-family: var(--mono); font-size: .8rem; display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+
+/* Playground / challenge widget */
+.rx { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); padding: 14px; margin: 1.4rem 0; }
+.rx-title { font-weight: 600; margin: 0 0 .2rem; }
+.rx-task { margin: 0 0 .7rem; font-size: .97rem; }
+.rx-row { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 0 8px; font-family: var(--mono); }
+.rx-row:focus-within { border-color: var(--accent); }
+.rx-slash { color: var(--muted); }
+.rx-pattern, .rx-flags { border: 0; background: transparent; color: var(--ink); font: 600 1rem var(--mono); padding: 9px 4px; outline: none; min-width: 0; }
+.rx-pattern { flex: 1; }
+.rx-flags { width: 3.2em; color: var(--accent); }
+.rx-status { font-family: var(--mono); font-size: .78rem; color: var(--muted); margin: .4rem 2px; min-height: 1.2em; }
+.rx-status.err { color: var(--bad); }
+.rx-editor { position: relative; }
+.rx-backdrop, .rx-text {
+  font: 400 .95rem/1.6 var(--mono); padding: 10px 12px; margin: 0; border-radius: 6px;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word; letter-spacing: 0;
+}
+.rx-backdrop { position: absolute; inset: 0; color: transparent; background: var(--bg); border: 1px solid var(--rule); overflow: hidden; pointer-events: none; }
+.rx-text { position: relative; display: block; width: 100%; resize: vertical; background: transparent; color: var(--ink); border: 1px solid transparent; min-height: 3.5em; outline: none; overflow: hidden; }
+.rx-text[readonly] { cursor: default; }
+mark.rx-m { color: transparent; border-radius: 2px; }
+mark.rx-m0 { background: var(--m0); }
+mark.rx-m1 { background: var(--m1); }
+.rx-zero { border-left: 2px solid var(--accent); margin-left: -1px; }
+.rx-result { margin-top: .6rem; font-size: .92rem; }
+.rx-result ul { list-style: none; padding: 0; margin: .3rem 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.rx-result li { font-family: var(--mono); font-size: .8rem; padding: .1rem .5rem; border-radius: 99px; border: 1px solid var(--rule); }
+.rx-result li.ok { border-color: var(--ok); color: var(--ok); }
+.rx-result li.miss { border-color: var(--bad); color: var(--bad); border-style: dashed; }
+.rx-result li.extra { border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.rx-solved { color: var(--ok); font-weight: 600; }
+.rx details { margin-top: .5rem; font-size: .9rem; color: var(--muted); }
+.rx summary { cursor: pointer; }
+.rx.done { border-color: var(--ok); }
+
+/* Quiz widget */
+.quiz { margin: 1.4rem 0; padding: 14px; border: 1px solid var(--rule); border-radius: 10px; }
+.quiz .q { margin: 0 0 .6rem; font-weight: 600; }
+.quiz button { display: block; width: 100%; text-align: left; margin: .35rem 0; padding: .55rem .8rem; font: inherit; font-size: .95rem; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+.quiz button:hover { border-color: var(--accent); }
+.quiz button.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--bg)); }
+.quiz button.wrong { border-color: var(--bad); opacity: .6; }
+.quiz .explain { display: none; margin: .6rem 0 0; font-size: .92rem; color: var(--muted); }
+.quiz.answered .explain { display: block; }
+
+/* Reference docs */
+.ref main { max-width: 50rem; }
+.ref h2 { margin-top: 2rem; }
+
+@media print {
+  body { font-size: 11pt; background: #fff; color: #000; }
+  .rx, .quiz, nav.course { break-inside: avoid; }
+  a { color: #000; }
+}
+@media (max-width: 520px) { body { font-size: 17px; } h1 { font-size: 1.8rem; } }
+
+/* Playground extras: replacement, output, groups */
+.rx-rep-row { margin-top: 6px; }
+.rx-replace { flex: 1; border: 0; background: transparent; color: var(--ink); font: 600 1rem var(--mono); padding: 9px 4px; outline: none; min-width: 0; }
+.rx-label { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: .7rem 0 .2rem; }
+.rx-output { font: .9rem/1.55 var(--mono); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.rx-target { border-style: dashed; }
+.rx-groups { font-size: .85rem; margin: .6rem 0 0; padding-left: 1.4rem; }
+.rx-groups li { margin: .15rem 0; }
+.rx-groups span { margin-right: .6rem; white-space: nowrap; }
+.rx-groups b { font-family: var(--mono); font-size: .72rem; color: var(--accent); }
+.rx-groups i { color: var(--muted); }
+
+</style>
+<script>/* playground.js */
+/*
+ * Regex course — reusable widgets. Include with <script src="../assets/playground.js" defer>.
+ *
+ * Playground (free play, editable text):
+ *   <div class="rx" data-pattern="cat" data-flags="g" data-text="The cat sat"></div>
+ *
+ * Challenge (read-only text, checked against an exact list of expected matches):
+ *   <div class="rx" data-id="l1-years" data-title="…" data-task="…"
+ *        data-text="…" data-expect='["1998","2011"]'
+ *        data-hint="…" data-solution="\d\d\d\d"></div>
+ *
+ * Options (any widget):
+ *   data-groups            show each match's capture groups under the text
+ *   data-replace="$2/$1"   add a replacement box and show the replaced output
+ * Challenge variants:
+ *   data-group="1" | "year"     grade the expected list against that group instead of the whole match
+ *   data-expect-output="…"      grade the replaced output (use with data-replace) instead of a match list
+ *   data-solution-replace="…"   the replacement half of the solution
+ *
+ * Quiz (one correct answer, index from 0):
+ *   <div class="quiz" data-answer="2" data-explain="…">
+ *     <p class="q">Question?</p><button>A</button><button>B</button><button>C</button>
+ *   </div>
+ *
+ * Uses the browser's JavaScript regex engine. The `g` flag is always added so every match shows.
+ */
+(function () {
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem("rx:" + k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem("rx:" + k, v); } catch (e) {} },
+  };
+
+  function compile(src, flags) {
+    if (!src) return { re: null };
+    let f = (flags || "").replace(/[^dgimsuvy]/g, "");
+    if (!f.includes("g")) f += "g";
+    try { return { re: new RegExp(src, f) }; } catch (e) { return { error: e.message.replace(/^Invalid regular expression: /, "") }; }
+  }
+
+  function findAll(re, text) {
+    if (!re) return [];
+    return Array.from(text.matchAll(re), (m) => ({ i: m.index, s: m[0], m }));
+  }
+
+  function highlight(text, ms) {
+    let out = "", last = 0;
+    ms.forEach((m, k) => {
+      out += esc(text.slice(last, m.i));
+      out += m.s.length === 0
+        ? '<span class="rx-zero"></span>'
+        : `<mark class="rx-m rx-m${k % 2}">${esc(m.s)}</mark>`;
+      last = m.i + m.s.length;
+    });
+    return out + esc(text.slice(last)) + "\n";
+  }
+
+  function grade(found, expect) {
+    // Compare as multisets, in order of appearance.
+    const pool = expect.slice();
+    const rows = [];
+    found.forEach((f) => {
+      const j = pool.indexOf(f.s);
+      if (j >= 0) { pool.splice(j, 1); rows.push({ s: f.s, cls: "ok" }); }
+      else rows.push({ s: f.s === "" ? "(empty)" : f.s, cls: "extra" });
+    });
+    pool.forEach((s) => rows.push({ s, cls: "miss" }));
+    return { rows, solved: rows.every((r) => r.cls === "ok") && found.length === expect.length };
+  }
+
+  function groupVal(m, g) {
+    const v = /^\d+$/.test(g) ? m[Number(g)] : m.groups && m.groups[g];
+    return v === undefined ? "(no group)" : v;
+  }
+
+  function loadSaved(id) {
+    const raw = id ? store.get(id) : null;
+    if (raw == null) return null;
+    try { const o = JSON.parse(raw); if (o && typeof o === "object" && "p" in o) return o; } catch (e) {}
+    return { p: raw }; // lesson-1 format: plain pattern string
+  }
+
+  function buildRx(el) {
+    const d = el.dataset;
+    const wantOutput = "expectOutput" in d;
+    const isChallenge = "expect" in d || wantOutput;
+    const expect = "expect" in d ? JSON.parse(d.expect) : null;
+    const hasReplace = "replace" in d || wantOutput;
+    const showGroups = "groups" in d;
+    const id = d.id;
+    const saved = loadSaved(id);
+    const solution = d.solution
+      ? esc(d.solution) + (d.solutionReplace != null ? `</code> &nbsp;replace with&nbsp; <code>${esc(d.solutionReplace)}` : "") + (d.solutionFlags ? `</code> &nbsp;flags&nbsp; <code>${esc(d.solutionFlags)}` : "")
+      : "";
+
+    el.innerHTML = `
+      ${d.title ? `<p class="rx-title">${esc(d.title)}</p>` : ""}
+      ${d.task ? `<p class="rx-task">${d.task}</p>` : ""}
+      <label class="rx-row"><span class="rx-slash">/</span>
+        <input class="rx-pattern" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Pattern" placeholder="type a pattern">
+        <span class="rx-slash">/</span><input class="rx-flags" spellcheck="false" aria-label="Flags"></label>
+      ${hasReplace ? `<label class="rx-row rx-rep-row"><span class="rx-slash" title="replace with">⇢</span>
+        <input class="rx-replace" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Replacement" placeholder="replacement, e.g. $1"></label>` : ""}
+      <div class="rx-status" aria-live="polite"></div>
+      <div class="rx-editor"><div class="rx-backdrop" aria-hidden="true"></div><textarea class="rx-text" spellcheck="false" aria-label="Test text"></textarea></div>
+      ${showGroups ? `<ol class="rx-groups"></ol>` : ""}
+      ${hasReplace ? `<p class="rx-label">Output</p><pre class="rx-output"></pre>` : ""}
+      ${wantOutput ? `<p class="rx-label">Target</p><pre class="rx-output rx-target">${esc(d.expectOutput)}</pre>` : ""}
+      ${isChallenge ? `<div class="rx-result" aria-live="polite"></div>` : ""}
+      ${d.hint ? `<details><summary>Hint</summary>${d.hint}</details>` : ""}
+      ${solution ? `<details><summary>Show a solution</summary><code>${solution}</code></details>` : ""}`;
+
+    const $ = (s) => el.querySelector(s);
+    const pat = $(".rx-pattern"), flags = $(".rx-flags"), ta = $(".rx-text"), bd = $(".rx-backdrop"),
+      status = $(".rx-status"), result = $(".rx-result"), rep = $(".rx-replace"), out = $(".rx-output:not(.rx-target)"), groups = $(".rx-groups");
+
+    pat.value = saved ? saved.p : d.pattern ?? "";
+    flags.value = saved && saved.f != null ? saved.f : d.flags ?? "g";
+    if (rep) rep.value = saved && saved.r != null ? saved.r : d.replace ?? "";
+    ta.value = d.text ?? "";
+    if (isChallenge) ta.readOnly = true;
+
+    function fit() { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+
+    function run() {
+      const { re, error } = compile(pat.value, flags.value);
+      const found = error ? [] : findAll(re, ta.value);
+      bd.innerHTML = highlight(ta.value, found);
+      status.className = "rx-status" + (error ? " err" : "");
+      status.textContent = error ? "⚠ " + error : !re ? "" : found.length === 1 ? "1 match" : `${found.length} matches`;
+
+      if (groups) {
+        groups.innerHTML = found.map((f) => {
+          const parts = [];
+          for (let g = 1; g < f.m.length; g++) parts.push(`<span><b>${g}</b> ${f.m[g] === undefined ? "<i>–</i>" : `<code>${esc(f.m[g])}</code>`}</span>`);
+          if (f.m.groups) for (const [k, v] of Object.entries(f.m.groups)) parts.push(`<span><b>${esc(k)}</b> ${v === undefined ? "<i>–</i>" : `<code>${esc(v)}</code>`}</span>`);
+          return `<li><code>${esc(f.s)}</code>${parts.length ? " → " + parts.join(" ") : " <i>(no groups)</i>"}</li>`;
+        }).join("");
+      }
+
+      let output = ta.value;
+      if (out) {
+        output = re && !error ? ta.value.replace(re, rep.value) : ta.value;
+        out.textContent = output;
+      }
+
+      if (isChallenge) {
+        if (id) store.set(id, JSON.stringify({ p: pat.value, f: flags.value, r: rep ? rep.value : null }));
+        if (!re || error) {
+          result.innerHTML = wantOutput ? "<span>Make the output equal the target.</span>" : `<span>Expecting ${expect.length} match${expect.length === 1 ? "" : "es"}.</span>`;
+          el.classList.remove("done"); return;
+        }
+        if (wantOutput) {
+          const ok = output === d.expectOutput;
+          result.innerHTML = ok ? `<span class="rx-solved">✓ Solved</span>` : `<span>Not yet. The output doesn't match the target.</span>`;
+          el.classList.toggle("done", ok); return;
+        }
+        const vals = "group" in d ? found.map((f) => ({ s: groupVal(f.m, d.group) })) : found;
+        const g = grade(vals, expect);
+        result.innerHTML = (g.solved ? `<span class="rx-solved">✓ Solved</span>` : `<span>Not yet. Green = correct, dashed = missed, struck = shouldn't match.</span>`)
+          + `<ul>${g.rows.map((r) => `<li class="${r.cls}">${esc(r.s)}</li>`).join("")}</ul>`;
+        el.classList.toggle("done", g.solved);
+      }
+    }
+    [pat, flags, rep].forEach((x) => x && x.addEventListener("input", run));
+    ta.addEventListener("input", () => { fit(); run(); });
+    window.addEventListener("resize", fit);
+    fit(); run();
+  }
+
+  function buildQuiz(el) {
+    const answer = Number(el.dataset.answer);
+    const btns = el.querySelectorAll("button");
+    if (el.dataset.explain && !el.querySelector(".explain")) {
+      const p = document.createElement("p"); p.className = "explain"; p.innerHTML = el.dataset.explain; el.appendChild(p);
+    }
+    btns.forEach((b, i) => b.addEventListener("click", () => {
+      if (i === answer) { b.classList.add("right"); el.classList.add("answered"); }
+      else b.classList.add("wrong");
+    }));
+  }
+
+  function init() {
+    document.querySelectorAll(".rx").forEach(buildRx);
+    document.querySelectorAll(".quiz").forEach(buildQuiz);
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
+})();
+
+</script>
+</head>
+<body>
+<main>
+<nav class="course">
+  <span>Course</span>
+  <a href="0002-quantifiers.html">Lesson 2 →</a>
+  <span>Cheat sheet</span>
+</nav>
+
+<p class="kicker">Regex · Lesson 1</p>
+<h1>Read a pattern one character at a time</h1>
+<p class="lede">Regex isn't gibberish. It's a row of tiny tests, read left to right. Each test checks one character.</p>
+
+<div class="win">
+  <strong>Your win for today:</strong> write a pattern that pulls every date out of an invoice, and avoid the trap that catches most beginners.
+</div>
+
+<h2>1. Most characters mean themselves</h2>
+<p>The pattern <code>cat</code> means: find a <code>c</code>, then an <code>a</code>, then a <code>t</code>, right next to each other. That's all. Watch where it matches below. Edit the pattern or the text and the highlights update as you type.</p>
+
+<div class="rx" data-pattern="cat" data-text="The cat scattered the catalog. CAT? Concatenate."></div>
+
+<p>Two things to notice:</p>
+<ul>
+  <li><strong>Regex looks for characters, not words.</strong> It finds the <code>cat</code> inside “s<em>cat</em>tered” too.</li>
+  <li><strong>It's case-sensitive.</strong> <code>CAT</code> isn't highlighted. Try typing <code>CAT</code> as the pattern.</li>
+</ul>
+
+<h2>2. <code>\d</code> means “any one digit”</h2>
+<p>Here's your first special token. <code>\d</code> matches exactly <em>one</em> character, and that character has to be one of <code>0</code>–<code>9</code>.<sup class="cite"><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes">[MDN]</a></sup> Start with <code>\d</code> below, then change it to <code>\d\d</code> and then <code>\d\d\d\d</code>.</p>
+
+<div class="rx" data-pattern="\d" data-text="Order #4471 shipped 3 boxes on 2026-11-29."></div>
+
+<p>Now try reading a pattern out loud, one token at a time. Here's <code>\d\d:\d\d</code>:</p>
+<div class="readaloud">
+  <span>\d</span><span>a digit</span>
+  <span>\d</span><span>another digit</span>
+  <span>:</span><span>a literal colon</span>
+  <span>\d</span><span>a digit</span>
+  <span>\d</span><span>a digit</span>
+</div>
+<p>So it matches times like <code>09:30</code>. Reading token by token is the most important skill in this course. Every scary pattern you've seen breaks down this way.</p>
+
+<h2>3. The backslash flips a character's meaning</h2>
+<p>Look at what the backslash did. <code>d</code> alone is the letter d. <code>\d</code> is “a digit.” The backslash also works the other way: a few characters are <em>special</em> on their own, and a backslash turns them back into plain characters.<sup class="cite"><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions#escaping">[MDN]</a></sup></p>
+<p>The most common one is the dot. On its own, <code>.</code> matches <em>any</em> single character (except a line break).<sup class="cite"><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes">[MDN]</a></sup> <code>\.</code> matches only a real dot. Try <code>1.2</code> below, then <code>1\.2</code>.</p>
+
+<div class="rx" data-pattern="1.2" data-text="v1.2   v1x2   v1-2   v12"></div>
+
+<div class="aside">
+  <p><strong>Before you type, predict.</strong> In every challenge below, guess what your pattern will match <em>before</em> you hit a key. Checking your guess is what makes this stick.</p>
+</div>
+
+<h2>4. Challenges</h2>
+<p>Each challenge checks your matches against the exact list it expects. <span style="color:var(--ok)">Green</span> means correct, a dashed outline means you missed one, and struck-through means it shouldn't have matched. Your answers are saved in this browser.</p>
+
+<div class="rx" data-id="l1-years"
+  data-title="① Years"
+  data-task="Match every four-digit year, and nothing else."
+  data-text="Founded in 1998, rebranded in 2011, sold in 2024 for 350 million."
+  data-expect='["1998","2011","2024"]'
+  data-hint="How many digits does a year have? Write one <code>\d</code> for each."
+  data-solution="\d\d\d\d"></div>
+
+<div class="rx" data-id="l1-iso-dates"
+  data-title="② Invoice dates"
+  data-task="Match both dates written as YYYY-MM-DD. The reference number isn't a date."
+  data-text="Invoice 2026-11-29 paid; next due 2026-12-15. Ref 2026-1129 is not a date."
+  data-expect='["2026-11-29","2026-12-15"]'
+  data-hint="Dashes aren't special, so they match themselves. Read the date aloud: four digits, dash, two digits, dash, two digits."
+  data-solution="\d\d\d\d-\d\d-\d\d"></div>
+
+<div class="rx" data-id="l1-times"
+  data-title="③ Meeting times"
+  data-task="Match the three 24-hour times (HH:MM)."
+  data-text="Standup 09:30, lunch 12:45, wrap at 17:00. Room 4:2 is booked."
+  data-expect='["09:30","12:45","17:00"]'
+  data-solution="\d\d:\d\d"></div>
+
+<div class="rx" data-id="l1-phones"
+  data-title="④ Phone numbers"
+  data-task="Match the two phone numbers that have a dash. Skip the fax number."
+  data-text="Call 555-0142 or 555-0199 — our fax is 5550123."
+  data-expect='["555-0142","555-0199"]'
+  data-solution="\d\d\d-\d\d\d\d"></div>
+
+<div class="rx" data-id="l1-euro-dates"
+  data-title="⑤ The dot trap"
+  data-task="Match the two European dates (DD.MM.YYYY). Watch the serial number closely."
+  data-text="Born 29.11.1990, moved 01.02.2015. Serial 12345678901."
+  data-expect='["29.11.1990","01.02.2015"]'
+  data-hint="If part of the serial number lights up, ask yourself what an unescaped <code>.</code> matches."
+  data-solution="\d\d\.\d\d\.\d\d\d\d"></div>
+
+<h2>5. Recall check</h2>
+<p>Answer from memory. Don't scroll back up. Pulling an answer out of your head is what moves it into long-term memory.</p>
+
+<div class="quiz" data-answer="2" data-explain="<code>\d</code> is one character wide. To match several digits, you repeat it (or use a quantifier, coming in lesson 2).">
+  <p class="q">What does <code>\d</code> match?</p>
+  <button>any number of digits</button>
+  <button>the letter d literally</button>
+  <button>exactly one digit character</button>
+  <button>one digit or letter</button>
+</div>
+
+<div class="quiz" data-answer="0" data-explain="<code>\d\d:</code> needs two digits before the colon. <code>9:05</code> has only one, so it fails.">
+  <p class="q">Pattern <code>\d\d:\d\d</code>, text <code>Doors 9:05, show 10:15</code>. What matches?</p>
+  <button>only 10:15</button>
+  <button>only 9:05</button>
+  <button>both times</button>
+  <button>neither time</button>
+</div>
+
+<div class="quiz" data-answer="1" data-explain="Matches never overlap. After <code>12</code> matches, the search picks up again at <code>3</code>, so you get <code>12</code> and <code>34</code>. The <code>5</code> is left over. Check it in a playground above.">
+  <p class="q">How many matches does <code>\d\d</code> find in <code>12345</code>?</p>
+  <button>four</button>
+  <button>two</button>
+  <button>five</button>
+  <button>three</button>
+</div>
+
+<div class="quiz" data-answer="3" data-explain="Without the backslash, <code>.</code> matches any character. That's why the serial number tripped up challenge ⑤.">
+  <p class="q">Why write <code>\.</code> instead of <code>.</code> in a date pattern?</p>
+  <button>to match any single character</button>
+  <button>to make the dot optional</button>
+  <button>to repeat the dot twice</button>
+  <button>to match only a dot</button>
+</div>
+
+<h2>6. A crack to fix next time</h2>
+<p>Your phone pattern has a weakness. Look at what it does to this ZIP code:</p>
+<div class="rx" data-pattern="\d\d\d-\d\d\d\d" data-text="Call 555-0142. Ship to ZIP 90210-1234."></div>
+<p>It grabbed <code>210-1234</code> from the middle of a longer number. Writing <code>\d\d\d\d\d\d\d\d</code> is also tiresome. Lessons 2 and 4 fix both problems with <strong>quantifiers</strong> (<code>\d{4}</code>) and <strong>word boundaries</strong> (<code>\b</code>).</p>
+
+<h2>Go deeper</h2>
+<p><strong>Primary reading:</strong> <a href="https://javascript.info/regexp-character-classes">javascript.info — Character classes</a>. It's short and clear, and it uses the same JavaScript regex engine as these playgrounds. It also covers <code>\w</code> and <code>\s</code>, which come up next time.</p>
+<p>For the full reference, see <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_expressions">MDN's regular expressions guide</a>. To try patterns on your own text, <a href="https://regex101.com">regex101.com</a> explains every token of whatever you type.</p>
+<p>Quick review: <span>your cheat sheet</span>.</p>
+
+<div class="aside">
+  <p><strong>Stuck or curious?</strong> Ask your teacher (me, in the terminal) anything. Try “why did ⑤ match the serial?”, “give me 3 more challenges like ②”, or paste any regex you've seen in the wild and we'll read it together.</p>
+</div>
+
+<footer>Lesson 1 · Next: <a href="0002-quantifiers.html">quantifiers</a>. Next session opens with a quick recall round on today's tokens.</footer>
+</main>
+</body>
+</html>

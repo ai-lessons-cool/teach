@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Where It Counts</title>
+<style>/* course.css */
+/* Shared course stylesheet — every lesson and reference page links this. */
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap");
+
+:root {
+  --paper: #fffdf7;
+  --ink: #1f1d1a;
+  --ink-soft: #5b5750;
+  --rule: #e4dfd3;
+  --panel: #f5f1e6;
+  --accent: #b4472a;      /* warm red, used sparingly */
+  --accent-soft: #f6e3dc;
+  --good: #2f7a4a;
+  --good-soft: #e1f0e5;
+  --bad: #a8321e;
+  --bad-soft: #f8e2dc;
+  --lcd: #14161a;
+  --lcd-ink: #e9edf2;
+  --lcd-dim: #8a929c;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --measure: 40rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #18171a; --ink: #ece8df; --ink-soft: #a8a297; --rule: #34322f;
+    --panel: #222125; --accent: #e5805f; --accent-soft: #3a2620;
+    --good: #6cc08a; --good-soft: #1c3226; --bad: #ef8a72; --bad-soft: #3d221c;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #18171a; --ink: #ece8df; --ink-soft: #a8a297; --rule: #34322f;
+  --panel: #222125; --accent: #e5805f; --accent-soft: #3a2620;
+  --good: #6cc08a; --good-soft: #1c3226; --bad: #ef8a72; --bad-soft: #3d221c;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.125rem/1.6 var(--serif);
+  padding: 3rem 1rem 5rem;
+}
+main, .page { max-width: 54rem; margin: 0 auto; }
+.prose > *, main > p, main > h2, main > h3, main > ul, main > ol, main > blockquote { max-width: var(--measure); }
+
+/* Masthead */
+.kicker { font: 600 .75rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .9rem; }
+h1 { font-weight: 400; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 0 0 .6rem; letter-spacing: -.01em; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.25rem; margin: 0 0 2.2rem; max-width: var(--measure); }
+h2 { font-weight: 400; font-size: 1.6rem; margin: 3rem 0 .6rem; line-height: 1.2; }
+h3 { font: 600 1rem/1.3 var(--sans); margin: 2rem 0 .4rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+strong { font-weight: 600; }
+em.term { font-style: normal; font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+sup.cite a { font: 500 .7rem var(--sans); text-decoration: none; padding: 0 .15em; }
+
+/* Lesson meta strip */
+.meta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font: 400 .85rem/1.4 var(--sans); color: var(--ink-soft); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: .7rem 0; margin-bottom: 2.4rem; }
+.meta b { color: var(--ink); font-weight: 600; }
+
+/* Margin notes (Tufte-style): float right on wide screens, inline on narrow */
+.note { font: 400 .85rem/1.5 var(--sans); color: var(--ink-soft); border-left: 2px solid var(--rule); padding-left: .8rem; margin: 0 0 1rem; }
+@media (min-width: 62rem) {
+  .with-notes { position: relative; }
+  .with-notes .note { position: absolute; right: 0; width: 12rem; border-left: 0; padding-left: 0; }
+}
+
+/* Key idea callout */
+.idea { background: var(--panel); border-radius: 6px; padding: 1.1rem 1.3rem; margin: 1.5rem 0; max-width: var(--measure); }
+.idea p:last-child { margin: 0; }
+.idea .label { font: 600 .7rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: .5rem; }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; max-width: var(--measure); font: 400 .95rem/1.45 var(--sans); margin: 1rem 0 1.5rem; }
+th, td { text-align: left; padding: .55rem .7rem .55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.table-wrap { overflow-x: auto; }
+
+/* Figures */
+figure { margin: 2rem 0; }
+figcaption { font: 400 .85rem/1.5 var(--sans); color: var(--ink-soft); margin-top: .6rem; max-width: var(--measure); }
+
+/* Challenge cards */
+.challenge { border: 1px solid var(--rule); border-radius: 10px; padding: 1.2rem; margin: 2rem 0; background: var(--paper); }
+.challenge > h3 { margin-top: 0; }
+.challenge .brief { font-size: 1rem; margin-bottom: 1rem; max-width: var(--measure); }
+.challenge .goal { font: 500 .85rem/1.4 var(--sans); display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: .25rem .7rem; margin: 0 .3rem .4rem 0; }
+
+details { font: 400 .95rem/1.55 var(--sans); background: var(--panel); border-radius: 6px; padding: .7rem 1rem; margin: 1rem 0; max-width: var(--measure); }
+details summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: .5rem; }
+
+/* Closing boxes */
+.source, .ask { border-top: 2px solid var(--ink); padding-top: .9rem; margin: 2.5rem 0 1rem; max-width: var(--measure); font-size: 1rem; }
+.source .label, .ask .label { font: 600 .7rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; display: block; margin-bottom: .5rem; }
+.ask { border-top-color: var(--accent); }
+
+nav.course { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .9rem var(--sans); border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; }
+nav.course a { text-decoration: none; }
+nav.course .disabled { color: var(--ink-soft); }
+
+.footnotes { font: 400 .8rem/1.5 var(--sans); color: var(--ink-soft); margin-top: 3rem; max-width: var(--measure); }
+.footnotes ol { padding-left: 1.2rem; }
+
+/* Buttons (shared by widgets) */
+.btn { font: 600 .9rem/1 var(--sans); border: 1px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 6px; padding: .7rem 1.1rem; cursor: pointer; }
+.btn:hover { opacity: .88; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Quiz widget (assets/quiz.js) ---------- */
+.quiz { max-width: var(--measure); font-family: var(--sans); }
+.quiz .q { margin: 0 0 1.6rem; }
+.quiz .q-text { font: 400 1.05rem/1.5 var(--serif); margin-bottom: .6rem; }
+.quiz .q-num { font: 600 .75rem var(--sans); color: var(--ink-soft); margin-right: .4rem; }
+.quiz .opts { display: grid; gap: .4rem; }
+.quiz button.opt { text-align: left; font: 500 .95rem/1.3 var(--mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: .65rem .8rem; cursor: pointer; }
+.quiz button.opt:hover:not(:disabled) { border-color: var(--ink-soft); }
+.quiz button.opt.right { background: var(--good-soft); border-color: var(--good); }
+.quiz button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz button.opt:disabled { cursor: default; }
+.quiz .why { font-size: .9rem; color: var(--ink-soft); margin-top: .5rem; display: none; }
+.quiz .q.answered .why { display: block; }
+.quiz .score { font: 600 .9rem var(--sans); }
+
+/* ---------- Camera simulator (assets/camera-sim.js) ---------- */
+.sim { font-family: var(--sans); }
+.sim .viewfinder { position: relative; background: #000; border-radius: 8px; overflow: hidden; line-height: 0; }
+.sim canvas { width: 100%; height: auto; display: block; }
+.sim .flash { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.sim .flash.on { opacity: 1; transition: none; }
+.sim .lcd { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--lcd); color: var(--lcd-ink); font: 500 .95rem/1 var(--mono); padding: .6rem .8rem; border-radius: 0 0 8px 8px; margin-top: -4px; }
+.sim .lcd .mode { color: var(--lcd-dim); }
+.sim .lcd .val.locked { color: var(--lcd-dim); }
+.sim .meter { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sim .meter .scale { display: flex; justify-content: space-between; width: 200px; font: 500 .7rem/1 var(--mono); color: var(--lcd-dim); }
+.sim .meter .scale i { font-style: normal; width: 0; display: flex; justify-content: center; }
+.sim .meter .track { position: relative; width: 200px; height: 8px; border-bottom: 1px solid var(--lcd-dim); }
+.sim .meter .tick { position: absolute; bottom: 0; width: 1px; height: 4px; background: var(--lcd-dim); }
+.sim .meter .tick.major { height: 8px; }
+.sim .meter .needle { position: absolute; top: 10px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #ffcf4a; transform: translateX(-5px); transition: left .12s; }
+.sim .meter .needle.off { border-bottom-color: #ff6a4a; }
+.sim .meter { padding-bottom: 8px; }
+.sim .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem 1.4rem; margin: 1rem 0 .4rem; }
+.sim .ctl label { display: flex; justify-content: space-between; font: 600 .8rem/1.2 var(--sans); margin-bottom: .3rem; }
+.sim .ctl label .v { font-family: var(--mono); font-weight: 500; }
+.sim .ctl input[type=range] { width: 100%; accent-color: var(--accent); }
+.sim .ctl .ends { display: flex; justify-content: space-between; font: 400 .72rem/1.2 var(--sans); color: var(--ink-soft); }
+.sim .ctl.locked { opacity: .55; }
+.sim .ctl.locked label::after { content: "locked"; font: 500 .65rem var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin-left: auto; padding-left: .5rem; }
+.sim .ctl.locked label .v { margin-left: .5rem; }
+.sim .actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: .6rem; }
+.sim .feedback { margin-top: .9rem; font-size: .92rem; line-height: 1.45; }
+.sim .feedback ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.sim .feedback li { padding: .5rem .7rem; border-radius: 6px; }
+.sim .feedback li.pass { background: var(--good-soft); }
+.sim .feedback li.fail { background: var(--bad-soft); }
+.sim .feedback li b { font-weight: 600; }
+.sim .feedback .win { font-weight: 600; color: var(--good); margin: .6rem 0 0; }
+.sim .attempts { font-size: .8rem; color: var(--ink-soft); }
+
+/* ---------- Print ---------- */
+@media print {
+  body { background: #fff; color: #000; padding: 0; font-size: 10.5pt; }
+  .no-print, nav.course, .ask { display: none !important; }
+  a { color: #000; }
+  h2 { break-after: avoid; }
+  table, .idea, .card { break-inside: avoid; }
+}
+
+/* Simulator v2: AF point, tap-to-focus, focus-mode switch, depth-of-field readout */
+.sim .af-point { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid #ffe14a; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; transition: left .15s, top .15s; }
+.sim .af-point.miss { border-color: #ff6a4a; }
+.sim .viewfinder.tappable { cursor: crosshair; }
+.sim .dof { font: 400 .82rem/1.4 var(--sans); color: var(--ink-soft); margin-top: .45rem; }
+.sim .dof b { color: var(--ink); font-weight: 600; font-family: var(--mono); }
+.sim .seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.sim .seg button { flex: 1; font: 500 .8rem/1 var(--sans); padding: .55rem .4rem; border: 0; background: var(--paper); color: var(--ink); cursor: pointer; }
+.sim .seg button + button { border-left: 1px solid var(--rule); }
+.sim .seg button.on { background: var(--ink); color: var(--paper); }
+.sim .ctl .seg + .ends { margin-top: .3rem; }
+
+/* ---------- Drill (assets/drill.js) ---------- */
+.drill { border: 1px solid var(--rule); border-radius: 10px; padding: 1.2rem; margin: 1.5rem 0; }
+.drill .drill-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.drill .drill-n { font: 600 .7rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .4rem; }
+.drill .drill-title { margin: 0; }
+.drill .drill-tally { font: 400 .85rem/1.3 var(--sans); color: var(--ink-soft); }
+.drill .drill-brief { font-size: 1rem; margin: .6rem 0; max-width: var(--measure); }
+.drill .goal { font: 500 .85rem/1.4 var(--sans); display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 99px; padding: .25rem .7rem; margin: 0 .3rem .4rem 0; }
+.drill .drill-sim { margin-top: .6rem; }
+
+/* ---------- Field checklist ---------- */
+.checklist { list-style: none; padding: 0; max-width: var(--measure); font: 400 1rem/1.5 var(--sans); }
+.checklist li { border-bottom: 1px solid var(--rule); padding: .8rem 0; display: grid; grid-template-columns: 1.6rem 1fr; gap: .4rem; }
+.checklist input { width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--good); }
+.checklist .how { color: var(--ink-soft); font-size: .9rem; }
+.flow { counter-reset: step; list-style: none; padding: 0; max-width: var(--measure); font: 400 1rem/1.5 var(--sans); }
+.flow li { counter-increment: step; position: relative; padding: .55rem 0 .55rem 2.6rem; border-left: 2px solid var(--rule); margin-left: .9rem; }
+.flow li::before { content: counter(step); position: absolute; left: -.95rem; top: .45rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 .85rem/1.8rem var(--sans); text-align: center; }
+.flow li:last-child { border-left-color: transparent; }
+
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Manual mode · Lesson 4</p>
+  <h1>Focus where it counts</h1>
+  <p class="subtitle">The camera focuses at one distance. A blurry background only looks good if the subject is sharp, so you decide where that distance is.</p>
+
+  <div class="meta">
+    <span><b>Time</b> ~15 min</span>
+    <span><b>You'll be able to</b> put the focus point on the right thing, and choose an aperture deep enough for everyone you want sharp</span>
+    <span><span>Cheat sheet →</span></span>
+  </div>
+
+  <h2>Warm-up: from last time</h2>
+  <div id="warmup"></div>
+
+  <hr>
+
+  <h2>One distance, plus a sharp zone</h2>
+  <p>A lens focuses at <b>one distance</b>. Things a bit nearer and a bit farther still look acceptably sharp. That range is the <em class="term">depth of field</em>, or the <b>sharp zone</b>. It reaches both in front of and behind the focus distance.<sup class="cite"><a href="#fn1">1</a></sup></p>
+  <p>Three things make the sharp zone <b>thinner</b>: a wider aperture (smaller f-number), being closer to the subject, and a longer focal length.<sup class="cite"><a href="#fn1">1</a></sup> These are the same settings you've used to blur backgrounds, because a blurry background just means the background is outside the sharp zone.</p>
+
+  <div class="idea">
+    <span class="label">The trade</span>
+    <p>A thin sharp zone gives a beautiful background blur, but there's little room for error. At f/1.8 and 2 m away, it's well under a metre deep. If the focus lands on a leaf, the fence, or the person behind, the face goes soft.</p>
+  </div>
+
+  <h3>Telling the camera where to focus</h3>
+  <p>If you let the camera choose, it will sometimes focus on the wrong thing. Most cameras let you choose a <b>focus area</b> mode: either let the camera pick, or pick a single point yourself and move it.<sup class="cite"><a href="#fn2">2</a></sup> For portraits, put that point <b>on an eye</b>. Many newer cameras can also detect eyes automatically.<sup class="cite"><a href="#fn2">2</a></sup></p>
+  <p>For groups, focus on a face about a third of the way into the group, and start around <b>f/5.6–f/8</b> so the sharp zone is deep enough for everyone.<sup class="cite"><a href="#fn3">3</a></sup></p>
+
+  <hr>
+
+  <h2>Play: click to focus</h2>
+  <p>In these shots, <b>click anywhere in the viewfinder</b> to move the yellow focus point there, like tapping the screen on many cameras. The line under the meter shows the focus distance and how far the sharp zone reaches.</p>
+
+  <section class="challenge">
+    <h3>Shot 1 · Through the leaves</h3>
+    <p class="brief">You're framing your friend through some low branches. The camera chose the nearest thing, the leaves. You want your friend sharp and the fence behind them softened.</p>
+    <span class="goal">Friend in focus</span><span class="goal">Blurry background</span><span class="goal">Meter near 0</span>
+    <div id="sim-leaves"></div>
+    <details><summary>Hint</summary>
+      First click your friend's face. Then check the background: it needs a small f-number (about f/2.8 or wider). Shooting through out-of-focus leaves at a wide aperture is a well-known way to frame a portrait.
+    </details>
+  </section>
+
+  <section class="challenge">
+    <h3>Shot 2 · Two friends, one a step behind</h3>
+    <p class="brief">Two friends, one at 2 m and the other at 3 m. Right now you're at f/1.8. Get <b>both</b> faces sharp, hand-held.</p>
+    <span class="goal">Both in focus</span><span class="goal">No shake</span><span class="goal">Meter near 0</span>
+    <div id="sim-two"></div>
+    <details><summary>Hint</summary>
+      Watch the sharp-zone line as you raise the f-number. Once it covers both 2 m and 3 m, you're there. Keep the shutter at 1/50 or shorter, and bring the meter back to 0 with ISO if you need to.
+    </details>
+  </section>
+
+  <hr>
+
+  <h2>Check yourself, from memory</h2>
+  <div id="quiz"></div>
+
+  <div class="source">
+    <span class="label">Primary source: read this next</span>
+    <a href="https://en.wikipedia.org/wiki/Depth_of_field">Wikipedia: "Depth of field"</a>. Read the opening and the "Factors affecting depth of field" section. It's the clearest free explanation of why aperture, distance and focal length change the sharp zone. Then look up "focus area" or "AF area" in your camera's manual to find out how to move the focus point.
+  </div>
+
+  <div class="ask">
+    <span class="label">Stuck or curious? Ask me</span>
+    Ask me anything, for example "how do I move the focus point on my camera?", "what is focus-and-recompose?", or "why are my close-ups only sharp on the nose?"
+  </div>
+
+  <section class="footnotes">
+    <h3>Sources</h3>
+    <ol>
+      <li id="fn1"><a href="https://en.wikipedia.org/wiki/Depth_of_field">Wikipedia, Depth of field</a>: the acceptably-sharp range around the focus distance, and how aperture, distance and focal length change it.</li>
+      <li id="fn2"><a href="https://support.d-imaging.sony.co.jp/support/ilc/autofocus/ilce1/en/eyeaf.html">Sony, Eye AF (α1 help guide)</a>: eye detection (auto, left or right eye), falling back to the chosen focus area when no eye is found.</li>
+      <li id="fn3"><a href="https://expertphotography.com/camera-focus-group-photos">ExpertPhotography, Group photos with everyone in focus</a>: "around f/5.6 or f/8" for groups, and focus on a face about a third of the way through the group.</li>
+    </ol>
+    <p>Simulator model: each object's blur is f² ÷ (N·(focus distance − f)) × |distance − focus distance| ÷ distance. The sharp zone uses a 3 px blur limit on this 960 px frame.</p>
+  </section>
+
+  <nav class="course">
+    <a href="0003-zoom-and-where-you-stand.html">← Lesson 3: Zoom</a>
+    <span>Cheat sheet</span>
+    <a href="0005-focus-on-moving-subjects.html">Lesson 5: Moving subjects →</a>
+  </nav>
+</main>
+
+<script>/* camera-sim.js */
+/*
+ * CameraSim — a small manual-mode camera simulator shared by every lesson.
+ *
+ * Usage:
+ *   CameraSim.mount(element, {
+ *     scene: "portrait" | "cyclist" | "dusk-dog",
+ *     start: { aperture: "8", shutter: "1/125", iso: "100" },  // display labels
+ *     lock:  ["iso"],                     // controls shown but not adjustable
+ *     hide:  [],                          // controls not shown at all
+ *     goals: { exposure: 0.5,             // allowed error in stops (±)
+ *              maxShake: 3,               // px, hand-held camera shake limit (scenes with handheld: true)
+ *              lowestIso: true,           // pass only if ISO is within 1 stop of the lowest that works
+ *              maxMotionBlur: 3,          // px, subject smear limit
+ *              minBackgroundBlur: 8 },    // px, background blur minimum
+ *              framing: [0.25, 0.45],     // primary subject's share of frame height (uses layer.sizeM)
+ *              sharp: ["friendA","friendB"], maxSubjectBlur: 3 },  // layers that must be in focus
+ *     show: ["zoom", "distance", "af"],    // extra controls (zoom slider, step closer/back, AF-S/AF-C)
+ *     tapFocus: true,                      // click the viewfinder to move the AF point
+ *     showDof: true,                       // print focus distance and sharp zone under the LCD
+ *     id: "l1-portrait",                  // optional: remembers a win in localStorage
+ *     onResult: (result) => {}
+ *   });
+ *
+ * The physics (all at a 960 px wide frame on a full-frame 36 mm sensor):
+ *   exposure error (stops) = sceneEV − [log2(N²/t) − log2(ISO/100)]
+ *       positive → too bright, negative → too dark.         (Wikipedia: Exposure value)
+ *   background blur disc = (f·m / N) · (xd / sb)            (Wikipedia: Depth of field,
+ *       m = f/(s−f), xd = subject→background, sb = camera→background   "Foreground and background blur")
+ *   subject smear = v · f / s · t                           (image-plane speed × time)
+ *   v2: every scene is a stack of layers at their own distances. Each layer's defocus blur is
+ *   f²/(N·(sf−f)) · |x−sf|/x, where sf is the focus distance. Its size scales with f/x, so zooming
+ *   or stepping back reframes the shot with the right perspective. Hand-held shake ≈ 3 px at
+ *   t = 1/f. With AF-S, an approaching subject gets focus that lags by approach × lag seconds.
+ * Settings are computed on exact third-stops; labels are the nominal values cameras print.
+ */
+(function (global) {
+  "use strict";
+
+  const W = 960, H = 600, SENSOR_MM = 36;
+
+  // ---- Third-stop scales -------------------------------------------------
+  const APERTURES = ["1.8","2","2.2","2.5","2.8","3.2","3.5","4","4.5","5","5.6","6.3","7.1","8","9","10","11","13","14","16","18","20","22"];
+  const AP_OFFSET = 5; // index 0 → N = 2^(5/6) ≈ 1.78
+  const SHUTTERS = ["1/4000","1/3200","1/2500","1/2000","1/1600","1/1250","1/1000","1/800","1/640","1/500","1/400","1/320","1/250","1/200","1/160","1/125","1/100","1/80","1/60","1/50","1/40","1/30","1/25","1/20","1/15","1/13","1/10","1/8","1/6","1/5","1/4","0.3\"","0.4\"","0.5\"","0.6\"","0.8\"","1\""];
+  const ISOS = ["100","125","160","200","250","320","400","500","640","800","1000","1250","1600","2000","2500","3200","4000","5000","6400","8000","10000","12800"];
+
+  const N_of = (i) => Math.pow(2, (i + AP_OFFSET) / 6);
+  const t_of = (k) => Math.pow(2, -12 + k / 3);
+  const iso_of = (j) => 100 * Math.pow(2, j / 3);
+
+  // ---- Seeded random so scenes look the same every time -------------------
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function canvas(w = W, h = H) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+  // ---- Scene art -----------------------------------------------------------
+  // Each scene: light level (EV at ISO 100), geometry, and two painters:
+  // bg (everything behind the subject) and subject (drawn on a transparent layer).
+  const SCENES = {
+    portrait: {
+      title: "Portrait in the park, open shade",
+      ev: 12, focal: 50, subjectM: 2, backgroundM: 12, speed: 0,
+      bg(ctx) {
+        const r = rng(7);
+        let g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#c9dfe9"); g.addColorStop(.55, "#dfe9dc"); g.addColorStop(1, "#9fb98a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // tree canopy
+        for (let n = 0; n < 160; n++) {
+          const x = r() * W, y = 60 + r() * 300, rad = 30 + r() * 70;
+          const shade = 70 + r() * 60;
+          ctx.fillStyle = `rgb(${shade * .55 | 0},${shade + 20 | 0},${shade * .5 | 0})`;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+        }
+        // trunks + a lamppost: thin verticals make blur obvious
+        ctx.fillStyle = "#4a3a2c";
+        for (const x of [90, 250, 700, 860]) ctx.fillRect(x, 250 + (x % 40), 14, 200);
+        ctx.fillStyle = "#2b2b2e"; ctx.fillRect(610, 180, 6, 260); ctx.fillRect(596, 176, 34, 10);
+        // lawn + path
+        g = ctx.createLinearGradient(0, 400, 0, H);
+        g.addColorStop(0, "#7fa266"); g.addColorStop(1, "#5d844b");
+        ctx.fillStyle = g; ctx.fillRect(0, 410, W, H - 410);
+        ctx.fillStyle = "#d8ccb0"; ctx.beginPath(); ctx.moveTo(400, 410); ctx.lineTo(560, 410); ctx.lineTo(820, H); ctx.lineTo(140, H); ctx.fill();
+        // a bench
+        ctx.fillStyle = "#6b4a32"; ctx.fillRect(760, 420, 150, 10); ctx.fillRect(760, 400, 150, 8);
+        ctx.fillRect(770, 430, 6, 26); ctx.fillRect(895, 430, 6, 26);
+        // sunlight sparkling through leaves → becomes round bokeh when blurred
+        for (let n = 0; n < 55; n++) {
+          const x = r() * W, y = 40 + r() * 320, rad = 4 + r() * 5;
+          ctx.fillStyle = `rgba(255,251,226,${.75 + r() * .25})`;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+        }
+      },
+      subject(ctx) {
+        const cx = 470;
+        // shoulders / sweater
+        ctx.fillStyle = "#355c7d";
+        ctx.beginPath(); ctx.moveTo(cx - 210, H); ctx.bezierCurveTo(cx - 205, 430, cx - 150, 395, cx - 40, 385);
+        ctx.lineTo(cx + 40, 385); ctx.bezierCurveTo(cx + 150, 395, cx + 205, 430, cx + 210, H); ctx.fill();
+        ctx.strokeStyle = "#2a4964"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 40, 388); ctx.quadraticCurveTo(cx, 430, cx + 40, 388); ctx.stroke();
+        // neck
+        ctx.fillStyle = "#c99a76"; ctx.fillRect(cx - 32, 320, 64, 72);
+        // hair back
+        ctx.fillStyle = "#2c1d14"; ctx.beginPath(); ctx.ellipse(cx, 238, 86, 104, 0, 0, 7); ctx.fill();
+        // face
+        ctx.fillStyle = "#deb08a"; ctx.beginPath(); ctx.ellipse(cx, 252, 68, 86, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx - 68, 258, 12, 18, 0, 0, 7); ctx.ellipse(cx + 68, 258, 12, 18, 0, 0, 7); ctx.fill();
+        // fringe
+        ctx.fillStyle = "#2c1d14"; ctx.beginPath(); ctx.ellipse(cx + 10, 180, 74, 34, -.15, 0, 7); ctx.fill();
+        // eyes, brows, smile — fine detail that should stay crisp
+        ctx.fillStyle = "#2a2018";
+        ctx.beginPath(); ctx.ellipse(cx - 26, 250, 6, 7, 0, 0, 7); ctx.ellipse(cx + 26, 250, 6, 7, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#3a2a1e"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(cx - 40, 230); ctx.lineTo(cx - 14, 228); ctx.moveTo(cx + 14, 228); ctx.lineTo(cx + 40, 230); ctx.stroke();
+        ctx.strokeStyle = "#a4523f"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, 286, 22, .25, Math.PI - .25); ctx.stroke();
+        ctx.strokeStyle = "#b88866"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, 255); ctx.lineTo(cx - 6, 276); ctx.lineTo(cx + 4, 278); ctx.stroke();
+      },
+    },
+
+    cyclist: {
+      title: "Cyclist on a sunny street",
+      ev: 15, focal: 50, subjectM: 8, backgroundM: 20, speed: 7, // ≈ 25 km/h, crossing the frame
+      bg(ctx) {
+        const r = rng(21);
+        let g = ctx.createLinearGradient(0, 0, 0, 300);
+        g.addColorStop(0, "#5c9fd6"); g.addColorStop(1, "#b5d6ee");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // buildings with window grids
+        let x = -20;
+        const colors = ["#d9a67c", "#e6d3b3", "#b9786a", "#c9c1b0", "#8fa3a8", "#e0b85c"];
+        while (x < W) {
+          const w = 110 + r() * 90, top = 70 + r() * 120;
+          ctx.fillStyle = colors[(r() * colors.length) | 0]; ctx.fillRect(x, top, w, 400 - top);
+          ctx.fillStyle = "rgba(40,55,70,.75)";
+          for (let wy = top + 20; wy < 370; wy += 38) for (let wx = x + 14; wx < x + w - 24; wx += 30) ctx.fillRect(wx, wy, 16, 22);
+          x += w + 4;
+        }
+        // sidewalk, road, lane markings
+        ctx.fillStyle = "#c2bdb4"; ctx.fillRect(0, 400, W, 40);
+        ctx.fillStyle = "#56585c"; ctx.fillRect(0, 440, W, H - 440);
+        ctx.fillStyle = "#f2f0e8"; for (let lx = 0; lx < W; lx += 120) ctx.fillRect(lx, 560, 70, 8);
+        // a street sign: hard edges again
+        ctx.fillStyle = "#3a3a3a"; ctx.fillRect(820, 250, 6, 160);
+        ctx.fillStyle = "#1f6f3f"; ctx.fillRect(790, 230, 70, 30);
+      },
+      subject(ctx) {
+        const wheel = (x, y) => {
+          ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, 62, 0, 7); ctx.stroke();
+          ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 1.5;
+          for (let a = 0; a < 12; a++) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 58 * Math.cos(a * .5236), y + 58 * Math.sin(a * .5236)); ctx.stroke(); }
+        };
+        wheel(330, 505); wheel(560, 505);
+        ctx.strokeStyle = "#d2412b"; ctx.lineWidth = 8; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(330, 505); ctx.lineTo(420, 420); ctx.lineTo(530, 420); ctx.lineTo(560, 505);
+        ctx.moveTo(420, 420); ctx.lineTo(450, 505); ctx.lineTo(530, 420); ctx.moveTo(410, 400); ctx.lineTo(420, 420);
+        ctx.moveTo(530, 420); ctx.lineTo(525, 385); ctx.stroke();
+        // rider
+        ctx.strokeStyle = "#20354f"; ctx.lineWidth = 18; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(415, 385); ctx.lineTo(470, 450); ctx.lineTo(455, 505); ctx.stroke();       // leg
+        ctx.strokeStyle = "#f0c419"; ctx.lineWidth = 30;
+        ctx.beginPath(); ctx.moveTo(415, 380); ctx.lineTo(490, 300); ctx.stroke();                              // torso
+        ctx.strokeStyle = "#f0c419"; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.moveTo(485, 310); ctx.lineTo(525, 385); ctx.stroke();                              // arm
+        ctx.fillStyle = "#c58d68"; ctx.beginPath(); ctx.arc(512, 268, 26, 0, 7); ctx.fill();                   // head
+        ctx.fillStyle = "#1f1f1f"; ctx.beginPath(); ctx.arc(510, 260, 30, Math.PI, 0); ctx.fill();             // helmet
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px sans-serif"; ctx.fillText("27", 432, 352);            // race number
+      },
+    },
+
+    "indoor-portrait": {
+      title: "Portrait in a lamp-lit living room, hand-held",
+      ev: 6, focal: 50, subjectM: 2, backgroundM: 5, speed: 0, handheld: true, // home interiors ≈ EV 5–7
+      bg(ctx) {
+        const r = rng(11);
+        ctx.fillStyle = "#d9c3a0"; ctx.fillRect(0, 0, W, H);                       // warm wall
+        // window at dusk
+        let g = ctx.createLinearGradient(0, 60, 0, 330); g.addColorStop(0, "#334a74"); g.addColorStop(1, "#8f7fa6");
+        ctx.fillStyle = "#f1e8d8"; ctx.fillRect(40, 50, 250, 300); ctx.fillStyle = g; ctx.fillRect(52, 62, 226, 276);
+        ctx.fillStyle = "#f1e8d8"; ctx.fillRect(160, 62, 10, 276); ctx.fillRect(52, 195, 226, 10);
+        // bookshelf: lots of hard vertical edges
+        ctx.fillStyle = "#5b3b25"; ctx.fillRect(640, 40, 290, 420);
+        const bookColors = ["#a8322d", "#2f5d7c", "#d9a441", "#4c7a4f", "#e8e0cc", "#6a4c93", "#1f1f1f"];
+        for (let shelf = 0; shelf < 4; shelf++) {
+          const base = 140 + shelf * 100; let x = 655;
+          ctx.fillStyle = "#3e2817"; ctx.fillRect(640, base, 290, 10);
+          while (x < 910) { const w = 10 + r() * 16, h = 60 + r() * 28; ctx.fillStyle = bookColors[(r() * bookColors.length) | 0]; ctx.fillRect(x, base - h, w, h); x += w + 2; }
+        }
+        // floor lamp with a glowing shade
+        ctx.fillStyle = "#2a2520"; ctx.fillRect(330, 150, 6, 330);
+        const lg = ctx.createRadialGradient(333, 130, 4, 333, 130, 90);
+        lg.addColorStop(0, "rgba(255,240,200,1)"); lg.addColorStop(.35, "rgba(255,220,160,.6)"); lg.addColorStop(1, "rgba(255,210,150,0)");
+        ctx.fillStyle = lg; ctx.fillRect(240, 40, 190, 190);
+        ctx.fillStyle = "#f6e6c2"; ctx.beginPath(); ctx.moveTo(300, 105); ctx.lineTo(366, 105); ctx.lineTo(380, 155); ctx.lineTo(286, 155); ctx.fill();
+        // string of fairy lights → round bokeh when blurred
+        for (let n = 0; n < 26; n++) {
+          const x = 20 + n * 37, y = 30 + 26 * Math.sin(n / 3.2) + 20 * (n % 2);
+          ctx.fillStyle = "#fff3c4"; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+        }
+        // sofa + floor
+        ctx.fillStyle = "#7a5a46"; ctx.fillRect(0, 470, W, H - 470);
+        ctx.fillStyle = "#3f5b5a"; ctx.fillRect(60, 380, 520, 120); ctx.fillRect(40, 350, 60, 150); ctx.fillRect(540, 350, 60, 150);
+      },
+      subject(ctx) { SCENES.portrait.subject(ctx); },
+    },
+
+    "dusk-dog": {
+      title: "Dog running under street lamps after dark",
+      ev: 8, focal: 50, subjectM: 5, backgroundM: 25, speed: 5,
+      bg(ctx) {
+        const r = rng(3);
+        let g = ctx.createLinearGradient(0, 0, 0, 420);
+        g.addColorStop(0, "#3d3f6e"); g.addColorStop(.6, "#c77b6b"); g.addColorStop(1, "#f2b27a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#2c2a3a";
+        for (let n = 0; n < 70; n++) { const x = r() * W, y = 300 + r() * 80, rad = 30 + r() * 50; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); }
+        // street lamps with glows
+        for (const x of [140, 520, 860]) {
+          ctx.fillStyle = "#1d1c24"; ctx.fillRect(x, 230, 6, 190);
+          const lg = ctx.createRadialGradient(x + 3, 228, 2, x + 3, 228, 46);
+          lg.addColorStop(0, "rgba(255,236,180,1)"); lg.addColorStop(.2, "rgba(255,214,140,.8)"); lg.addColorStop(1, "rgba(255,200,120,0)");
+          ctx.fillStyle = lg; ctx.fillRect(x - 50, 180, 106, 100);
+        }
+        g = ctx.createLinearGradient(0, 400, 0, H); g.addColorStop(0, "#4b5a3c"); g.addColorStop(1, "#2f3a26");
+        ctx.fillStyle = g; ctx.fillRect(0, 400, W, H - 400);
+      },
+      subject(ctx) {
+        ctx.fillStyle = "#a4652f"; ctx.strokeStyle = "#a4652f"; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.ellipse(470, 450, 120, 52, -.05, 0, 7); ctx.fill();               // body
+        ctx.beginPath(); ctx.ellipse(610, 395, 48, 40, .2, 0, 7); ctx.fill();                  // head
+        ctx.beginPath(); ctx.ellipse(655, 410, 30, 20, .2, 0, 7); ctx.fill();                  // snout
+        ctx.lineWidth = 22;
+        ctx.beginPath(); ctx.moveTo(560, 440); ctx.lineTo(600, 410); ctx.stroke();              // neck
+        ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.moveTo(540, 475); ctx.lineTo(600, 530); ctx.moveTo(520, 480); ctx.lineTo(560, 545);   // front legs, stretched
+        ctx.moveTo(400, 475); ctx.lineTo(330, 520); ctx.moveTo(420, 480); ctx.lineTo(380, 545); ctx.stroke();     // back legs
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(355, 430); ctx.quadraticCurveTo(300, 390, 280, 400); ctx.stroke(); // tail
+        ctx.fillStyle = "#6f3f1a"; ctx.beginPath(); ctx.ellipse(590, 365, 16, 28, -.5, 0, 7); ctx.fill();  // ear
+        ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(622, 385, 5, 0, 7); ctx.arc(682, 410, 7, 0, 7); ctx.fill(); // eye, nose
+        ctx.fillStyle = "#d23b3b"; ctx.fillRect(560, 425, 34, 9);                               // collar
+      },
+    },
+  };
+
+  // ---- Zoom / position scales ---------------------------------------------
+  const FOCALS = [24, 28, 35, 50, 70, 85, 105, 135, 200, 300, 400];
+  const DISTANCES = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+  const CX = W / 2, CY = H / 2;
+  const COC_MM = (3 / W) * SENSOR_MM; // "sharp" = blur disc ≤ 3 px on this 960 px frame
+
+  // ---- Shared art helpers ----------------------------------------------------
+  // A standing person, drawn in metres × ppm (pixels per metre at the layer's design distance).
+  function drawPerson(ctx, o) {
+    const u = o.ppm, cx = o.cx, y = o.headTop, k = o.scale || 1; // k shrinks the body (children)
+    const m = (v) => v * u * k;
+    ctx.lineCap = "round";
+    // legs + shoes
+    ctx.fillStyle = o.legs || "#2f3542";
+    ctx.fillRect(cx - m(.15), y + m(.86), m(.13), m(.76)); ctx.fillRect(cx + m(.02), y + m(.86), m(.13), m(.76));
+    ctx.fillStyle = "#1b1b1b";
+    ctx.beginPath(); ctx.ellipse(cx - m(.1), y + m(1.63), m(.08), m(.035), 0, 0, 7); ctx.ellipse(cx + m(.1), y + m(1.63), m(.08), m(.035), 0, 0, 7); ctx.fill();
+    // arms
+    ctx.strokeStyle = o.shirt; ctx.lineWidth = m(.09);
+    ctx.beginPath(); ctx.moveTo(cx - m(.19), y + m(.34)); ctx.lineTo(cx - m(.25), y + m(.84)); ctx.moveTo(cx + m(.19), y + m(.34)); ctx.lineTo(cx + m(.25), y + m(.84)); ctx.stroke();
+    ctx.fillStyle = o.skin; ctx.beginPath(); ctx.arc(cx - m(.25), y + m(.88), m(.045), 0, 7); ctx.arc(cx + m(.25), y + m(.88), m(.045), 0, 7); ctx.fill();
+    // torso
+    ctx.fillStyle = o.shirt;
+    ctx.beginPath(); ctx.moveTo(cx - m(.22), y + m(.36)); ctx.quadraticCurveTo(cx - m(.22), y + m(.28), cx - m(.1), y + m(.27));
+    ctx.lineTo(cx + m(.1), y + m(.27)); ctx.quadraticCurveTo(cx + m(.22), y + m(.28), cx + m(.22), y + m(.36));
+    ctx.lineTo(cx + m(.17), y + m(.9)); ctx.lineTo(cx - m(.17), y + m(.9)); ctx.fill();
+    // neck, hair, face
+    ctx.fillStyle = o.skin; ctx.fillRect(cx - m(.045), y + m(.19), m(.09), m(.1));
+    ctx.fillStyle = o.hair; ctx.beginPath(); ctx.ellipse(cx, y + m(.11), m(.098), m(.12), 0, 0, 7); ctx.fill();
+    ctx.fillStyle = o.skin; ctx.beginPath(); ctx.ellipse(cx, y + m(.13), m(.075), m(.098), 0, 0, 7); ctx.fill();
+    ctx.fillStyle = o.hair; ctx.beginPath(); ctx.ellipse(cx + m(.012), y + m(.045), m(.085), m(.038), -.15, 0, 7); ctx.fill();
+    ctx.fillStyle = "#231a14";
+    ctx.beginPath(); ctx.arc(cx - m(.03), y + m(.125), m(.008), 0, 7); ctx.arc(cx + m(.03), y + m(.125), m(.008), 0, 7); ctx.fill();
+    ctx.strokeStyle = "#9b4a39"; ctx.lineWidth = Math.max(1, m(.006));
+    ctx.beginPath(); ctx.arc(cx, y + m(.16), m(.022), .3, Math.PI - .3); ctx.stroke();
+  }
+  const pplm = (focal, distM) => H / ((24 / focal) * distM); // pixels per metre at the design framing
+
+  // Extended painters must cover far outside the frame: zooming out shrinks them about the centre.
+  const EX0 = -2200, EX1 = W + 2200, EY0 = -1600, EY1 = H + 1800;
+
+  function streetBackdrop(ctx, ppm, horizonY, seed, opts = {}) {
+    const r = rng(seed);
+    let g = ctx.createLinearGradient(0, EY0, 0, horizonY);
+    g.addColorStop(0, opts.skyTop || "#6fa6d6"); g.addColorStop(1, opts.skyLow || "#d6e6ee");
+    ctx.fillStyle = g; ctx.fillRect(EX0, EY0, EX1 - EX0, horizonY - EY0 + 2);
+    const ground = horizonY + 1.6 * ppm; // eye level 1.6 m
+    // row of buildings, trees and lamp posts on the far side
+    let x = EX0;
+    const fac = ["#d9a67c", "#e6d3b3", "#b9786a", "#c9c1b0", "#8fa3a8", "#e0b85c"];
+    while (x < EX1) {
+      const w = (6 + r() * 6) * ppm, h = (8 + r() * 10) * ppm;
+      ctx.fillStyle = fac[(r() * fac.length) | 0]; ctx.fillRect(x, ground - h, w, h);
+      ctx.fillStyle = "rgba(45,58,72,.75)";
+      for (let wy = ground - h + .8 * ppm; wy < ground - 1.2 * ppm; wy += 2.2 * ppm)
+        for (let wx = x + .6 * ppm; wx < x + w - 1.2 * ppm; wx += 1.6 * ppm) ctx.fillRect(wx, wy, .8 * ppm, 1.1 * ppm);
+      x += w + .3 * ppm;
+    }
+    for (let n = 0; n < 40; n++) { // street trees
+      const tx = EX0 + r() * (EX1 - EX0);
+      ctx.fillStyle = "#4a3a2c"; ctx.fillRect(tx - .15 * ppm, ground - 4 * ppm, .3 * ppm, 4 * ppm);
+      for (let b = 0; b < 6; b++) {
+        const s = 70 + r() * 50; ctx.fillStyle = `rgb(${s * .55 | 0},${s + 25 | 0},${s * .5 | 0})`;
+        ctx.beginPath(); ctx.arc(tx + (r() - .5) * 2.4 * ppm, ground - 4.6 * ppm + (r() - .5) * 1.6 * ppm, (1 + r() * .8) * ppm, 0, 7); ctx.fill();
+      }
+    }
+    // string lights across the street → bokeh
+    for (let lx = EX0; lx < EX1; lx += .9 * ppm) {
+      const ly = ground - 5.5 * ppm + Math.sin(lx / (6 * ppm)) * .6 * ppm;
+      ctx.fillStyle = "#fff4c8"; ctx.beginPath(); ctx.arc(lx, ly, Math.max(2, .09 * ppm), 0, 7); ctx.fill();
+    }
+    g = ctx.createLinearGradient(0, ground, 0, EY1);
+    g.addColorStop(0, "#b9b3a7"); g.addColorStop(1, "#8d877c");
+    ctx.fillStyle = g; ctx.fillRect(EX0, ground, EX1 - EX0, EY1 - ground);
+  }
+
+  function forestBackdrop(ctx, ppm, seed) {
+    const r = rng(seed);
+    let g = ctx.createLinearGradient(0, EY0, 0, EY1);
+    g.addColorStop(0, "#9fb7a3"); g.addColorStop(.5, "#5f7f5a"); g.addColorStop(1, "#3c5236");
+    ctx.fillStyle = g; ctx.fillRect(EX0, EY0, EX1 - EX0, EY1 - EY0);
+    for (let n = 0; n < 900; n++) {
+      const s = 60 + r() * 80; ctx.fillStyle = `rgb(${s * .6 | 0},${s + 15 | 0},${s * .45 | 0})`;
+      ctx.beginPath(); ctx.arc(EX0 + r() * (EX1 - EX0), EY0 + r() * (EY1 - EY0), (0.6 + r() * 1.4) * ppm, 0, 7); ctx.fill();
+    }
+    for (let n = 0; n < 260; n++) { // sky gaps
+      ctx.fillStyle = `rgba(236,242,236,${.6 + r() * .4})`;
+      ctx.beginPath(); ctx.arc(EX0 + r() * (EX1 - EX0), EY0 + r() * (EY1 - EY0) * .7, (.08 + r() * .15) * ppm, 0, 7); ctx.fill();
+    }
+  }
+
+  // ---- More scenes (v2: explicit layers at their own distances) -----------------
+  // layer: { name, label, m (design distance), draw(ctx), speed (m/s across), approach (m/s toward camera),
+  //          sizeM (height used for framing), focusPoint [x,y] in design px, primary, opaque }
+  const P2 = pplm(50, 2), P3 = pplm(50, 3), P12 = pplm(50, 12);
+  Object.assign(SCENES, {
+    "street-portrait": {
+      title: "Portrait on a city street", ev: 12, focal: 50, subjectM: 2, handheld: true,
+      layers: [
+        { name: "background", label: "the street", m: 12, opaque: true, draw: (c) => streetBackdrop(c, P12, CY, 5) },
+        { name: "subject", label: "your friend", m: 2, primary: true, sizeM: .24, focusPoint: [CX, CY - 2],
+          draw: (c) => drawPerson(c, { ppm: P2, cx: CX, headTop: CY - .125 * P2, skin: "#d9a882", hair: "#3a2416", shirt: "#7a3b52", legs: "#2c3442" }) },
+      ],
+    },
+    "bird": {
+      title: "Robin on a branch, 15 m away", ev: 12, focal: 400, subjectM: 15, handheld: true, minAperture: "5.6",
+      layers: [
+        { name: "background", label: "the woods", m: 40, opaque: true, draw: (c) => forestBackdrop(c, pplm(400, 40), 9) },
+        { name: "subject", label: "the robin", m: 15, primary: true, sizeM: .2, focusPoint: [CX + 30, CY - 40],
+          draw(c) {
+            const p = pplm(400, 15);
+            c.strokeStyle = "#4b3828"; c.lineCap = "round"; c.lineWidth = .05 * p;
+            c.beginPath(); c.moveTo(EX0, CY + .2 * p); c.quadraticCurveTo(CX - .5 * p, CY + .05 * p, CX + .9 * p, CY + .14 * p); c.stroke();
+            c.lineWidth = .02 * p; c.beginPath(); c.moveTo(CX + .3 * p, CY + .12 * p); c.lineTo(CX + .6 * p, CY - .1 * p); c.stroke();
+            c.fillStyle = "#4f7a3a"; for (const [lx, ly] of [[.6, -.12], [.75, .1], [-.4, .02]]) { c.beginPath(); c.ellipse(CX + lx * p, CY + ly * p, .07 * p, .03 * p, .5, 0, 7); c.fill(); }
+            // bird: tail, body, breast, head, eye, beak, legs
+            c.fillStyle = "#5b4a3c"; c.beginPath(); c.moveTo(CX - .07 * p, CY + .02 * p); c.lineTo(CX - .2 * p, CY + .1 * p); c.lineTo(CX - .16 * p, CY + .13 * p); c.fill();
+            c.beginPath(); c.ellipse(CX, CY - .02 * p, .1 * p, .07 * p, -.3, 0, 7); c.fill();
+            c.fillStyle = "#d96a2b"; c.beginPath(); c.ellipse(CX + .05 * p, CY - .01 * p, .055 * p, .055 * p, 0, 0, 7); c.fill();
+            c.fillStyle = "#5b4a3c"; c.beginPath(); c.arc(CX + .06 * p, CY - .08 * p, .04 * p, 0, 7); c.fill();
+            c.fillStyle = "#d96a2b"; c.beginPath(); c.arc(CX + .075 * p, CY - .06 * p, .025 * p, 0, 7); c.fill();
+            c.fillStyle = "#111"; c.beginPath(); c.arc(CX + .075 * p, CY - .09 * p, .007 * p, 0, 7); c.fill();
+            c.fillStyle = "#e8c15a"; c.beginPath(); c.moveTo(CX + .095 * p, CY - .085 * p); c.lineTo(CX + .13 * p, CY - .078 * p); c.lineTo(CX + .095 * p, CY - .07 * p); c.fill();
+            c.strokeStyle = "#6b5a3a"; c.lineWidth = .006 * p; c.beginPath(); c.moveTo(CX, CY + .04 * p); c.lineTo(CX, CY + .1 * p); c.moveTo(CX + .03 * p, CY + .04 * p); c.lineTo(CX + .03 * p, CY + .1 * p); c.stroke();
+          } },
+      ],
+    },
+    "park-focus": {
+      title: "Portrait through leaves", ev: 12, focal: 50, subjectM: 2, handheld: true,
+      layers: [
+        { name: "background", label: "the hedge and fence", m: 6, opaque: true, draw(c) {
+            const p = pplm(50, 6), r = rng(17), ground = CY + 1.6 * p;
+            c.fillStyle = "#cfe0e6"; c.fillRect(EX0, EY0, EX1 - EX0, EY1 - EY0);
+            for (let n = 0; n < 300; n++) { const s = 70 + r() * 70; c.fillStyle = `rgb(${s * .55 | 0},${s + 20 | 0},${s * .5 | 0})`; c.beginPath(); c.arc(-400 + r() * 1800, ground - (.6 + r() * 2.2) * p, (.25 + r() * .5) * p, 0, 7); c.fill(); }
+            c.fillStyle = "#f2efe6"; for (let fx = -500; fx < 1500; fx += .5 * p) c.fillRect(fx, ground - 1.1 * p, .07 * p, 1.1 * p);
+            c.fillRect(-500, ground - 1 * p, 2000, .06 * p); c.fillRect(-500, ground - .5 * p, 2000, .06 * p);
+            for (let n = 0; n < 50; n++) { c.fillStyle = "#fffbe2"; c.beginPath(); c.arc(-300 + r() * 1600, ground - (1.4 + r() * 1.4) * p, .03 * p, 0, 7); c.fill(); }
+            c.fillStyle = "#86a96a"; c.fillRect(EX0, ground, EX1 - EX0, EY1 - ground);
+          } },
+        { name: "subject", label: "your friend", m: 2, primary: true, sizeM: .24, focusPoint: [CX - 60, CY - 2],
+          draw: (c) => drawPerson(c, { ppm: P2, cx: CX - 60, headTop: CY - .125 * P2, skin: "#c99a76", hair: "#2c1d14", shirt: "#355c7d" }) },
+        { name: "foreground", label: "the leaves in front", m: .8, focusPoint: [870, 120], draw(c) {
+            const p = pplm(50, .8), r = rng(4);
+            c.strokeStyle = "#4b3828"; c.lineWidth = .012 * p; c.lineCap = "round";
+            c.beginPath(); c.moveTo(W + 40, -20); c.quadraticCurveTo(820, 120, 700, 210); c.stroke();
+            c.beginPath(); c.moveTo(-40, 520); c.quadraticCurveTo(90, 470, 170, 560); c.stroke();
+            for (let n = 0; n < 34; n++) {
+              const t = r(), onTop = n < 22;
+              const x = onTop ? W + 40 - t * 340 : -40 + t * 210, y = onTop ? -20 + t * 230 : 520 + Math.sin(t * 3) * 30;
+              c.fillStyle = r() < .5 ? "#3f7a34" : "#5c9a44"; c.beginPath();
+              c.ellipse(x + (r() - .5) * 60, y + (r() - .5) * 50, .05 * p, .022 * p, r() * 3, 0, 7); c.fill();
+            }
+          } },
+      ],
+    },
+    "two-friends": {
+      title: "Two friends, one a step behind", ev: 12, focal: 50, subjectM: 2, handheld: true,
+      layers: [
+        { name: "background", label: "the street", m: 10, opaque: true, draw: (c) => streetBackdrop(c, pplm(50, 10), CY, 12, { skyTop: "#8cb4d8" }) },
+        { name: "friendB", label: "the friend at the back", m: 3, sizeM: .24, focusPoint: [CX + 170, CY - 2],
+          draw: (c) => drawPerson(c, { ppm: P3, cx: CX + 170, headTop: CY - .125 * P3, skin: "#8d5a3b", hair: "#1a1110", shirt: "#e0a526", legs: "#3b3b3b" }) },
+        { name: "friendA", label: "the friend at the front", m: 2, primary: true, sizeM: .24, focusPoint: [CX - 170, CY - 2],
+          draw: (c) => drawPerson(c, { ppm: P2, cx: CX - 170, headTop: CY - .125 * P2, skin: "#e0b48f", hair: "#7a4a22", shirt: "#3d6e8f" }) },
+      ],
+    },
+    "dog-approach": {
+      title: "Dog sprinting toward you", ev: 15, focal: 200, subjectM: 10, handheld: true, lag: .6,
+      layers: [
+        { name: "background", label: "the field", m: 40, opaque: true, draw(c) {
+            const p = pplm(200, 40), r = rng(23), horizon = CY - .3 * p;
+            let g = c.createLinearGradient(0, EY0, 0, horizon); g.addColorStop(0, "#5c9fd6"); g.addColorStop(1, "#cfe4f2");
+            c.fillStyle = g; c.fillRect(EX0, EY0, EX1 - EX0, horizon - EY0);
+            for (let n = 0; n < 160; n++) { const s = 60 + r() * 50; c.fillStyle = `rgb(${s * .6 | 0},${s + 25 | 0},${s * .45 | 0})`; c.beginPath(); c.arc(EX0 + r() * (EX1 - EX0), horizon - r() * 1.5 * p, (.6 + r()) * p, 0, 7); c.fill(); }
+            g = c.createLinearGradient(0, horizon, 0, EY1); g.addColorStop(0, "#9cba5a"); g.addColorStop(1, "#6f9440");
+            c.fillStyle = g; c.fillRect(EX0, horizon, EX1 - EX0, EY1 - horizon);
+            for (let n = 0; n < 400; n++) { c.fillStyle = r() < .5 ? "#f4f1d0" : "#e8d35a"; c.beginPath(); c.arc(EX0 + r() * (EX1 - EX0), horizon + r() * 900, 3 + r() * 3, 0, 7); c.fill(); }
+          } },
+        { name: "subject", label: "the dog", m: 10, primary: true, approach: 6, speed: 1, sizeM: .6, focusPoint: [CX, CY - 90],
+          draw(c) {
+            const p = pplm(200, 10), x = CX, y = CY;
+            c.fillStyle = "#c98a3d"; c.strokeStyle = "#c98a3d"; c.lineCap = "round";
+            c.lineWidth = .07 * p;
+            c.beginPath(); c.moveTo(x - .1 * p, y + .05 * p); c.lineTo(x - .16 * p, y + .38 * p); c.moveTo(x + .1 * p, y + .05 * p); c.lineTo(x + .2 * p, y + .3 * p); c.stroke(); // front legs mid-stride
+            c.beginPath(); c.ellipse(x, y - .02 * p, .17 * p, .2 * p, 0, 0, 7); c.fill();                     // chest
+            c.fillStyle = "#f3e2c4"; c.beginPath(); c.ellipse(x, y + .02 * p, .09 * p, .14 * p, 0, 0, 7); c.fill(); // white chest
+            c.fillStyle = "#c98a3d"; c.beginPath(); c.ellipse(x, y - .22 * p, .13 * p, .12 * p, 0, 0, 7); c.fill(); // head
+            c.fillStyle = "#8a5522"; c.beginPath(); c.ellipse(x - .13 * p, y - .25 * p, .045 * p, .09 * p, .4, 0, 7); c.ellipse(x + .13 * p, y - .25 * p, .045 * p, .09 * p, -.4, 0, 7); c.fill(); // ears
+            c.fillStyle = "#f3e2c4"; c.beginPath(); c.ellipse(x, y - .17 * p, .06 * p, .05 * p, 0, 0, 7); c.fill(); // muzzle
+            c.fillStyle = "#111"; c.beginPath(); c.arc(x - .05 * p, y - .25 * p, .013 * p, 0, 7); c.arc(x + .05 * p, y - .25 * p, .013 * p, 0, 7); c.arc(x, y - .19 * p, .02 * p, 0, 7); c.fill();
+            c.fillStyle = "#e05a6a"; c.beginPath(); c.ellipse(x, y - .13 * p, .022 * p, .035 * p, 0, 0, 7); c.fill(); // tongue
+            c.fillStyle = "#2c6fbf"; c.fillRect(x - .1 * p, y - .12 * p, .2 * p, .025 * p); // collar
+          } },
+      ],
+    },
+    "toddler-indoor": {
+      title: "Toddler walking toward you, living room", ev: 7, focal: 85, subjectM: 3, handheld: true, lag: .6,
+      layers: [
+        { name: "background", label: "the living room", m: 6, opaque: true, draw: (c) => SCENES["indoor-portrait"].bg(c) },
+        { name: "subject", label: "the toddler", m: 3, primary: true, approach: 1, speed: .5, sizeM: .85, focusPoint: [CX, 215],
+          draw(c) { const p = pplm(85, 3); drawPerson(c, { ppm: p, cx: CX, headTop: 150, scale: .55, skin: "#e6b996", hair: "#c48a3f", shirt: "#e46b5d", legs: "#4a6fa5" }); } },
+      ],
+    },
+  });
+
+  // Legacy scenes (Lessons 1–2) → layer form.
+  const LABELS = { portrait: "your friend", cyclist: "the cyclist", "dusk-dog": "the dog", "indoor-portrait": "your friend" };
+  for (const [key, sc] of Object.entries(SCENES)) {
+    if (sc.layers) continue;
+    sc.layers = [
+      { name: "background", label: "the background", m: sc.backgroundM, opaque: true, draw: sc.bg },
+      { name: "subject", label: LABELS[key] || "the subject", m: sc.subjectM, primary: true, speed: sc.speed || 0, draw: sc.subject, focusPoint: [CX, CY] },
+    ];
+  }
+
+  // ---- Optics ----------------------------------------------------------------
+  // st: { i, k, j, f (mm), s (m, camera→primary subject), focus (layer name), af ("S"|"C") }
+  function physics(scene, st) {
+    const N = N_of(st.i), t = t_of(st.k), iso = iso_of(st.j), f = st.f;
+    const settingsEV = Math.log2((N * N) / t) - Math.log2(iso / 100);
+    const exposure = scene.ev - settingsEV;
+    const dz = st.s - scene.subjectM; // stepping back moves every layer away by the same amount
+    const layers = scene.layers.map((L) => ({ L, name: L.name, label: L.label, x: Math.max(.3, L.m + dz) }));
+    const byName = Object.fromEntries(layers.map((l) => [l.name, l]));
+    const fl = byName[st.focus] || layers.find((l) => l.L.primary);
+    let sf = fl.x, afMissM = 0;
+    if (fl.L.approach) { // focus lag: AF-S locked where the subject *was*
+      const lagged = fl.x + fl.L.approach * (st.af === "C" ? .02 : (scene.lag || .5));
+      afMissM = lagged - fl.x; sf = lagged;
+    }
+    const defocusPx = (x) => ((f * f) / (N * (sf * 1000 - f))) * (Math.abs(x - sf) / x) / SENSOR_MM * W;
+    for (const l of layers) {
+      l.blurPx = defocusPx(l.x);
+      l.motionPx = (((l.L.speed || 0) * f) / l.x) * t / SENSOR_MM * W;  // image-plane speed × time
+      l.scale = (f / l.x) / (scene.focal / l.L.m);                     // size relative to the art's design
+      l.frameFrac = l.L.sizeM ? (l.L.sizeM * f) / l.x / 24 : null;      // share of frame height (24 mm tall sensor)
+    }
+    const prim = layers.find((l) => l.L.primary), bg = byName.background;
+    const shakePx = scene.handheld ? 3 * t * f : 0; // ≈ 3 px at t = 1/focal (reciprocal rule)
+    // depth of field around the focus distance, using the same 3 px "sharp" limit
+    const Hm = (f * f) / (N * COC_MM) + f, s_mm = sf * 1000;
+    const near = (s_mm * (Hm - f)) / (Hm + s_mm - 2 * f) / 1000, far = s_mm >= Hm ? Infinity : (s_mm * (Hm - f)) / (Hm - s_mm) / 1000;
+    return { N, t, iso, f, exposure, shakePx, layers, byName, focusLayer: fl, focusM: sf, afMissM, near, far,
+      bgPx: bg ? bg.blurPx : 0, motionPx: prim.motionPx, subjectBlurPx: prim.blurPx };
+  }
+
+  // Lowest ISO at which some allowed aperture + shutter meets every other goal, other settings as they are now.
+  function lowestIsoIndex(scene, goals, st, allowed) {
+    const tol = goals.exposure ?? .5;
+    for (let j = 0; j < ISOS.length; j++)
+      for (const i of allowed.i) for (const k of allowed.k) {
+        const p = physics(scene, Object.assign({}, st, { i, k, j }));
+        if (Math.abs(p.exposure) > tol) continue;
+        if (goals.maxMotionBlur != null && p.motionPx > goals.maxMotionBlur) continue;
+        if (goals.minBackgroundBlur != null && p.bgPx < goals.minBackgroundBlur) continue;
+        if (goals.maxShake != null && p.shakePx > goals.maxShake) continue;
+        if (goals.sharp && goals.sharp.some((n) => p.byName[n].blurPx > (goals.maxSubjectBlur ?? 3))) continue;
+        return j;
+      }
+    return ISOS.length - 1;
+  }
+
+  // ---- Tone + noise LUTs (linear-light exposure gain) ------------------------
+  const toLin = new Float32Array(256);
+  for (let v = 0; v < 256; v++) { const c = v / 255; toLin[v] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+  const ENC = 4096, toSrgb = new Uint8ClampedArray(ENC + 1);
+  for (let n = 0; n <= ENC; n++) { const l = n / ENC; toSrgb[n] = 255 * (l <= .0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - .055); }
+
+  const supportsFilter = (() => { try { return typeof canvas(1, 1).getContext("2d").filter === "string"; } catch (e) { return false; } })();
+
+  function blurred(src, px, opaque) {
+    const out = canvas(), o = out.getContext("2d");
+    const sigma = px / 3; // blur disc diameter → approximate gaussian sigma
+    if (sigma < .35) { o.drawImage(src, 0, 0); return out; }
+    if (opaque) o.drawImage(src, 0, 0); // underlay so blurred edges don't fade to transparent
+    if (supportsFilter) { o.filter = `blur(${sigma.toFixed(2)}px)`; o.drawImage(src, 0, 0); o.filter = "none"; return out; }
+    const sc = Math.max(1, sigma), sm = canvas(Math.max(1, W / sc | 0), Math.max(1, H / sc | 0));
+    const s = sm.getContext("2d"); s.imageSmoothingQuality = "high"; s.drawImage(src, 0, 0, sm.width, sm.height);
+    o.imageSmoothingQuality = "high"; o.drawImage(sm, 0, 0, W, H); return out;
+  }
+
+  // ---- Widget -------------------------------------------------------------
+  function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  const fmtStops = (x) => { const a = Math.abs(x); const r = Math.round(a * 3) / 3; const w = Math.floor(r + 1e-6), th = Math.round((r - w) * 3); const frac = th ? (w ? `${w} ${th}/3` : `${th}/3`) : `${w}`; return frac + (r === 1 ? " stop" : " stops"); };
+  const fmtM = (m) => (m === Infinity ? "∞" : m >= 10 ? m.toFixed(0) + " m" : m.toFixed(m < 3 ? 2 : 1) + " m");
+  const near = (list, v) => list.reduce((b, x, n) => (Math.abs(x - v) < Math.abs(list[b] - v) ? n : b), 0);
+
+  function mount(root, opts) {
+    const scene = SCENES[opts.scene];
+    if (!scene) throw new Error("Unknown scene " + opts.scene);
+    const lock = new Set(opts.lock || []), hide = new Set(opts.hide || []), show = new Set(opts.show || []);
+    const start = Object.assign({ aperture: "8", shutter: "1/125", iso: "100" }, opts.start || {});
+    const zoomList = FOCALS.filter((v) => !scene.zoom || (v >= scene.zoom[0] && v <= scene.zoom[1]));
+    const distList = DISTANCES.filter((v) => !scene.distance || (v >= scene.distance[0] && v <= scene.distance[1]));
+    const apMin = scene.minAperture ? APERTURES.indexOf(scene.minAperture) : 0;
+    const primary = scene.layers.find((l) => l.primary);
+    const state = {
+      i: Math.max(apMin, APERTURES.indexOf(start.aperture)), k: Math.max(0, SHUTTERS.indexOf(start.shutter)), j: Math.max(0, ISOS.indexOf(start.iso)),
+      zi: near(zoomList, start.zoom ? +start.zoom : scene.focal), di: near(distList, start.distance ? +start.distance : scene.subjectM),
+      focus: start.focus || primary.name, af: start.af || "S",
+    };
+    const layerDef = Object.fromEntries(scene.layers.map((L) => [L.name, L]));
+    let focusArt = (layerDef[state.focus].focusPoint || [CX, CY]).slice(); // focus point in design coordinates
+    const goals = opts.goals || { exposure: .5 };
+    const st = () => ({ i: state.i, k: state.k, j: state.j, f: show.has("zoom") ? zoomList[state.zi] : scene.focal,
+      s: show.has("distance") ? distList[state.di] : scene.subjectM, focus: state.focus, af: show.has("af") ? state.af : "S" });
+
+    root.classList.add("sim");
+    root.innerHTML = "";
+    const vf = el("div", "viewfinder"); const cv = canvas(); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Simulated camera view: " + scene.title);
+    const flash = el("div", "flash"); const marker = el("div", "af-point"); marker.hidden = !opts.tapFocus && !show.has("af");
+    vf.append(cv, marker, flash); root.append(vf);
+    if (opts.tapFocus) { vf.classList.add("tappable"); vf.title = "Click to put the focus point here"; }
+    const lcd = el("div", "lcd");
+    lcd.innerHTML = `<span class="mode">M</span><span class="val" data-v="shutter"></span><span class="val" data-v="aperture"></span><span class="val" data-v="iso"></span>
+      ${show.has("zoom") ? '<span class="val" data-v="zoom"></span>' : ""}${show.has("af") ? '<span class="val" data-v="af"></span>' : ""}
+      <span class="meter" aria-hidden="true"><span class="scale"><i>−3</i><i>−2</i><i>−1</i><i>0</i><i>+1</i><i>+2</i><i>+3</i></span><span class="track"></span></span>`;
+    root.append(lcd);
+    const track = lcd.querySelector(".track");
+    for (let n = -9; n <= 9; n++) { const tk = el("span", "tick" + (n % 3 === 0 ? " major" : "")); tk.style.left = `${((n + 9) / 18) * 100}%`; track.append(tk); }
+    const needle = el("span", "needle"); track.append(needle);
+    const dofLine = el("div", "dof"); if (opts.showDof) root.append(dofLine);
+
+    const controls = el("div", "controls"); root.append(controls);
+    const apList = APERTURES.slice(apMin);
+    const defs = [
+      { key: "shutter", name: "Shutter speed", list: SHUTTERS, st: "k", ends: ["1/4000 · short", "long · 1\""] },
+      { key: "aperture", name: "Aperture", list: APERTURES, st: "i", min: apMin, ends: [`f/${apList[0]} · wide open`, "narrow · f/22"], prefix: "f/" },
+      { key: "iso", name: "ISO", list: ISOS, st: "j", ends: ["100 · clean", "noisy · 12800"] },
+    ];
+    if (show.has("zoom")) defs.push({ key: "zoom", name: "Zoom (focal length)", list: zoomList, st: "zi", suffix: " mm", ends: [`${zoomList[0]} mm · wide`, `tele · ${zoomList[zoomList.length - 1]} mm`] });
+    if (show.has("distance")) defs.push({ key: "distance", name: "Your distance to subject", list: distList, st: "di", suffix: " m", ends: ["step closer", "step back"] });
+    const inputs = {};
+    for (const d of defs) {
+      if (hide.has(d.key)) continue;
+      const box = el("div", "ctl" + (lock.has(d.key) ? " locked" : ""));
+      const id = "sim-" + Math.random().toString(36).slice(2);
+      box.innerHTML = `<label for="${id}">${d.name}<span class="v"></span></label>
+        <input id="${id}" type="range" min="${d.min || 0}" max="${d.list.length - 1}" step="1" value="${state[d.st]}" ${lock.has(d.key) ? "disabled" : ""}>
+        <div class="ends"><span>${d.ends[0]}</span><span>${d.ends[1]}</span></div>`;
+      const inp = box.querySelector("input");
+      inp.addEventListener("input", () => { state[d.st] = +inp.value; schedule(); clearFeedback(); });
+      inputs[d.key] = { inp, v: box.querySelector(".v"), d };
+      controls.append(box);
+    }
+    if (show.has("af")) {
+      const box = el("div", "ctl" + (lock.has("af") ? " locked" : ""));
+      box.innerHTML = `<label>Focus mode<span class="v"></span></label><div class="seg" role="radiogroup" aria-label="Focus mode">
+        <button type="button" data-af="S" role="radio">AF-S · single</button><button type="button" data-af="C" role="radio">AF-C · continuous</button></div>
+        <div class="ends"><span>locks once</span><span>keeps tracking</span></div>`;
+      box.querySelectorAll("[data-af]").forEach((b) => b.addEventListener("click", () => { if (lock.has("af")) return; state.af = b.dataset.af; schedule(); clearFeedback(); }));
+      inputs.af = { seg: box, v: box.querySelector(".v") };
+      controls.append(box);
+    }
+
+    const actions = el("div", "actions");
+    const shoot = el("button", "btn", "Take the photo"); shoot.type = "button";
+    const attempts = el("span", "attempts");
+    actions.append(shoot, attempts); root.append(actions);
+    const fb = el("div", "feedback"); fb.setAttribute("aria-live", "polite"); root.append(fb);
+
+    const painted = {}, blurCache = {};
+    const frame = canvas(), fctx = frame.getContext("2d");
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    let pending = false, tries = 0;
+
+    function paint(L, scale) {
+      const key = scale.toFixed(4);
+      if (painted[L.name] && painted[L.name].key === key) return painted[L.name].c;
+      const c = canvas(), g = c.getContext("2d", { willReadFrequently: true });
+      g.setTransform(scale, 0, 0, scale, CX * (1 - scale), CY * (1 - scale)); L.draw(g); g.setTransform(1, 0, 0, 1, 0, 0);
+      painted[L.name] = { key, c }; return c;
+    }
+    function blurLayer(L, scale, px) {
+      const key = scale.toFixed(4) + "|" + px.toFixed(1);
+      if (blurCache[L.name] && blurCache[L.name].key === key) return blurCache[L.name].c;
+      const c = blurred(paint(L, scale), px, L.opaque); blurCache[L.name] = { key, c }; return c;
+    }
+
+    function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; render(); }); } }
+
+    function render() {
+      const s = st(), p = physics(scene, s);
+      const showV = { shutter: SHUTTERS[state.k], aperture: "f/" + APERTURES[state.i], iso: "ISO " + ISOS[state.j], zoom: s.f + "mm", af: "AF-" + s.af };
+      lcd.querySelectorAll("[data-v]").forEach((x) => { x.textContent = showV[x.dataset.v]; x.classList.toggle("locked", lock.has(x.dataset.v)); if (hide.has(x.dataset.v)) x.style.display = "none"; });
+      for (const key in inputs) {
+        const it = inputs[key];
+        if (it.seg) { it.v.textContent = "AF-" + state.af; it.seg.querySelectorAll("[data-af]").forEach((b) => { const on = b.dataset.af === state.af; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); continue; }
+        it.v.textContent = (it.d.prefix || "") + it.d.list[state[it.d.st]] + (it.d.suffix || ""); it.inp.setAttribute("aria-valuetext", it.v.textContent);
+      }
+      const ex = p.exposure, cl = Math.max(-3, Math.min(3, ex));
+      needle.style.left = `${((cl + 3) / 6) * 100}%`; needle.classList.toggle("off", Math.abs(ex) > 3);
+      if (opts.showDof) dofLine.innerHTML = `Focused at <b>${fmtM(p.focusM)}</b> · sharp from <b>${fmtM(p.near)}</b> to <b>${fmtM(p.far)}</b>`;
+
+      // layers far → near, each blurred by its own defocus; moving layers smeared across the exposure
+      const order = p.layers.slice().sort((a, b) => b.x - a.x);
+      const imgs = order.map((l) => blurLayer(l.L, l.scale, l.blurPx));
+      const L = Math.max(...order.map((l) => l.motionPx)), n = L < 1 ? 1 : Math.min(48, Math.ceil(L / 1.5) + 1);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      for (let q = 0; q < n; q++) {
+        const u = n === 1 ? 0 : -.5 + q / (n - 1);
+        fctx.fillStyle = "#000"; fctx.fillRect(0, 0, W, H);
+        order.forEach((l, idx) => fctx.drawImage(imgs[idx], l.motionPx * u, 0));
+        ctx.globalAlpha = 1 / (q + 1); ctx.drawImage(frame, 0, 0);
+      }
+      ctx.globalAlpha = 1;
+      if (p.shakePx >= 1) { // hand-held shake: smear the whole frame along a mostly-vertical wobble
+        fctx.drawImage(cv, 0, 0);
+        const S = p.shakePx, m = Math.min(40, Math.ceil(S / 1.5) + 1);
+        for (let q = 0; q < m; q++) { const u = -S / 2 + (S * q) / (m - 1); ctx.globalAlpha = 1 / (q + 1); ctx.drawImage(frame, u * .45, u * .89); }
+        ctx.globalAlpha = 1;
+      }
+      // exposure (linear-light gain, clipped) + ISO noise
+      const gain = Math.pow(2, ex);
+      const sigma = 2.2 * Math.sqrt(p.iso / 100) - 1.2;
+      const img = ctx.getImageData(0, 0, W, H), d = img.data;
+      let seed = 1234567;
+      const rnd = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
+      for (let px = 0; px < d.length; px += 4) {
+        const lum = (rnd() + rnd() + rnd() - 1.5) * sigma * 1.4;
+        for (let c = 0; c < 3; c++) { let l = toLin[d[px + c]] * gain; if (l > 1) l = 1; d[px + c] = toSrgb[(l * ENC) | 0] + lum + (rnd() - .5) * sigma * .6; }
+      }
+      ctx.putImageData(img, 0, 0);
+      // AF point marker follows its layer's scale
+      if (!marker.hidden) {
+        const fl = p.focusLayer, sx = CX + (focusArt[0] - CX) * fl.scale, sy = CY + (focusArt[1] - CY) * fl.scale;
+        marker.style.left = `${(sx / W) * 100}%`; marker.style.top = `${(sy / H) * 100}%`;
+        marker.classList.toggle("miss", !!(fl.L.primary && p.afMissM > 0 && p.subjectBlurPx > 3));
+      }
+      return p;
+    }
+
+    if (opts.tapFocus) {
+      cv.addEventListener("click", (e) => {
+        const rect = cv.getBoundingClientRect(), x = ((e.clientX - rect.left) / rect.width) * W, y = ((e.clientY - rect.top) / rect.height) * H;
+        const p = physics(scene, st());
+        const hit = p.layers.slice().sort((a, b) => a.x - b.x).find((l) => {
+          const c = paint(l.L, l.scale), a = c.getContext("2d").getImageData(Math.max(0, Math.min(W - 1, x | 0)), Math.max(0, Math.min(H - 1, y | 0)), 1, 1).data[3];
+          return a > 40;
+        }) || p.byName.background;
+        state.focus = hit.name; focusArt = [CX + (x - CX) / hit.scale, CY + (y - CY) / hit.scale];
+        clearFeedback(); schedule();
+      });
+    }
+
+    function clearFeedback() { fb.innerHTML = ""; }
+
+    function allowedIK() {
+      const range = (a, b) => Array.from({ length: b - a + 1 }, (_, n) => a + n);
+      return { i: lock.has("aperture") ? [state.i] : range(apMin, APERTURES.length - 1), k: lock.has("shutter") ? [state.k] : range(0, SHUTTERS.length - 1) };
+    }
+
+    function judge(p) {
+      const items = [], tol = goals.exposure ?? .5, isoFree = !lock.has("iso") && !hide.has("iso");
+      const ok = (html) => items.push({ ok: true, html }), bad = (html) => items.push({ ok: false, html });
+      if (Math.abs(p.exposure) <= tol) ok(`<b>Brightness:</b> spot on (${p.exposure >= 0 ? "+" : "−"}${fmtStops(p.exposure)}).`);
+      else if (p.exposure > 0) bad(`<b>Too bright</b> by ${fmtStops(p.exposure)}. Let in <i>less</i> light: a shorter shutter time or a bigger f-number${isoFree ? ", or a lower ISO" : ""}.`);
+      else bad(`<b>Too dark</b> by ${fmtStops(p.exposure)}. Let in <i>more</i> light: a longer shutter time or a smaller f-number${isoFree ? ", or a higher ISO" : ""}.`);
+      if (goals.framing) {
+        const prim = p.layers.find((l) => l.L.primary), fr = prim.frameFrac, pct = Math.round(fr * 100), [lo, hi] = goals.framing;
+        const what = goals.framingWhat || prim.label, how = show.has("distance") ? "zoom in or step closer" : "zoom in", how2 = show.has("distance") ? "zoom out or step back" : "zoom out";
+        if (fr < lo) bad(`<b>Too small in the frame:</b> ${what} fills ${pct}% of the frame height (aim for ${Math.round(lo * 100)}–${Math.round(hi * 100)}%). ${how[0].toUpperCase() + how.slice(1)}.`);
+        else if (fr > hi) bad(`<b>Too tight:</b> ${what} fills ${pct}% of the frame height (aim for ${Math.round(lo * 100)}–${Math.round(hi * 100)}%). ${how2[0].toUpperCase() + how2.slice(1)}.`);
+        else ok(`<b>Framing:</b> ${what} fills ${pct}% of the frame height.`);
+      }
+      const sharpNames = goals.sharp || (goals.maxSubjectBlur != null ? [primary.name] : []);
+      const maxB = goals.maxSubjectBlur ?? 3;
+      for (const nm of sharpNames) {
+        const l = p.byName[nm], v = l.blurPx.toFixed(1);
+        if (l.blurPx <= maxB) { ok(`<b>In focus:</b> ${l.label} (blur ${v} px).`); continue; }
+        let why;
+        if (p.afMissM > 0 && p.focusLayer.name === nm) why = `In AF-S the camera locked focus at ${fmtM(p.focusM)}, where ${l.label} <i>was</i> when you half-pressed. By the time the shutter fired it was at ${fmtM(l.x)}. Switch to AF-C so focus keeps following it.`;
+        else if (p.focusLayer.name !== nm && !sharpNames.includes(p.focusLayer.name)) why = `The focus point is on ${p.focusLayer.label}.${opts.tapFocus ? ` Click ${l.label} in the viewfinder to move it there.` : ""}`;
+        else why = `It sits outside the sharp zone (${fmtM(p.near)} to ${fmtM(p.far)}). Use a bigger f-number for a deeper sharp zone.`;
+        bad(`<b>Out of focus:</b> ${l.label} is ${v} px soft. ${why}`);
+      }
+      if (goals.maxMotionBlur != null) {
+        const v = p.motionPx.toFixed(1);
+        if (p.motionPx <= goals.maxMotionBlur) ok(`<b>Frozen:</b> the subject moved only ${v} px during the exposure.`);
+        else bad(`<b>Smeared:</b> the subject moved ${v} px while the shutter was open (limit ${goals.maxMotionBlur}). Use a shorter shutter time.`);
+      }
+      if (goals.minBackgroundBlur != null) {
+        const v = p.bgPx.toFixed(1), tips = lock.has("aperture") ? [] : ["a smaller f-number"];
+        if (show.has("zoom")) tips.push("zoom in"); if (show.has("distance")) tips.push("step back and zoom in");
+        if (p.bgPx >= goals.minBackgroundBlur) ok(`<b>Background melted:</b> blur disc ${v} px.`);
+        else bad(`<b>Background too sharp:</b> blur disc ${v} px (need ${goals.minBackgroundBlur}). Try ${tips.join(", or ")}.`);
+      }
+      if (goals.maxShake != null) {
+        const v = p.shakePx.toFixed(1), lim = FOCALS.includes(p.f) ? p.f : Math.round(p.f);
+        if (p.shakePx <= goals.maxShake) ok(`<b>Steady:</b> hand shake blurred the frame by only ${v} px.`);
+        else bad(`<b>Camera shake:</b> your hands moved the whole frame ${v} px (limit ${goals.maxShake}). Hand-held at ${lim} mm, keep the shutter at about 1/${lim} s or shorter.`);
+      }
+      if (goals.lowestIso) {
+        const best = lowestIsoIndex(scene, goals, st(), allowedIK());
+        if (state.j > best + 3) bad(`<b>Extra grain:</b> ISO ${ISOS[state.j]} is ${fmtStops((state.j - best) / 3)} higher than needed. You could get this shot at ISO ${ISOS[best]}. Use the shutter and aperture first, and raise ISO last.`);
+        else if (state.j < best) ok(`<b>Clean:</b> ISO ${ISOS[state.j]} is nice and low, but once everything else is right this shot will need about ISO ${ISOS[best]}.`);
+        else ok(`<b>Clean:</b> ISO ${ISOS[state.j]} is as low as this shot allows${state.j > best ? " (within a stop)" : ""}.`);
+      }
+      return items;
+    }
+
+    shoot.addEventListener("click", () => {
+      flash.classList.add("on"); setTimeout(() => flash.classList.remove("on"), 60);
+      const p = render(); tries++;
+      const items = judge(p), win = items.every((x) => x.ok);
+      const extra = (show.has("zoom") ? `, ${p.f} mm` : "") + (show.has("af") ? `, AF-${st().af}` : "");
+      fb.innerHTML = `<ul>${items.map((x) => `<li class="${x.ok ? "pass" : "fail"}">${x.ok ? "✓" : "✗"} ${x.html}</li>`).join("")}</ul>` +
+        (win ? `<p class="win">Nailed it — ${SHUTTERS[state.k]} at f/${APERTURES[state.i]}, ISO ${ISOS[state.j]}${extra}.</p>` : "");
+      attempts.textContent = `${tries} ${tries === 1 ? "shot" : "shots"} taken`;
+      if (win && opts.id) { try { localStorage.setItem("camsim:" + opts.id, "won"); } catch (e) {} }
+      opts.onResult && opts.onResult({ win, tries, settings: { shutter: SHUTTERS[state.k], aperture: APERTURES[state.i], iso: ISOS[state.j] }, physics: p });
+    });
+
+    render();
+    return { render, state, physics: () => physics(scene, st()), judge: () => judge(physics(scene, st())) };
+  }
+
+  global.CameraSim = { mount, SCENES, APERTURES, SHUTTERS, ISOS, FOCALS, DISTANCES, physics, lowestIsoIndex };
+})(window);
+
+</script>
+<script>/* quiz.js */
+/*
+ * Quiz — retrieval-practice widget with instant feedback.
+ *
+ *   Quiz.mount(element, [
+ *     { q: "Question text", options: ["A", "B", "C"], answer: 1, why: "Explanation shown after answering." },
+ *   ]);
+ *
+ * Authoring rule: keep every option the same word count (and close in length),
+ * and vary which position holds the right answer.
+ */
+(function (global) {
+  "use strict";
+  function mount(root, questions) {
+    root.classList.add("quiz");
+    let answered = 0, right = 0;
+    const score = document.createElement("p"); score.className = "score"; score.setAttribute("aria-live", "polite");
+    questions.forEach((item, qi) => {
+      const box = document.createElement("div"); box.className = "q";
+      box.innerHTML = `<div class="q-text"><span class="q-num">${qi + 1}/${questions.length}</span>${item.q}</div><div class="opts"></div><div class="why"></div>`;
+      const opts = box.querySelector(".opts");
+      item.options.forEach((label, oi) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = label;
+        b.addEventListener("click", () => {
+          if (box.classList.contains("answered")) return;
+          box.classList.add("answered"); answered++;
+          const ok = oi === item.answer; if (ok) right++;
+          opts.querySelectorAll("button").forEach((x, xi) => { x.disabled = true; if (xi === item.answer) x.classList.add("right"); });
+          if (!ok) b.classList.add("wrong");
+          box.querySelector(".why").innerHTML = (ok ? "<b>Right.</b> " : "<b>Not quite.</b> ") + (item.why || "");
+          score.textContent = answered === questions.length ? `You got ${right} of ${questions.length}. ${right === questions.length ? "Solid." : "Re-read the missed ones, then try again tomorrow — the struggle is what makes it stick."}` : "";
+        });
+        opts.append(b);
+      });
+      root.append(box);
+    });
+    root.append(score);
+  }
+  global.Quiz = { mount };
+})(window);
+
+</script>
+<script>
+  Quiz.mount(document.getElementById("warmup"), [
+    { q: "For a portrait with a bigger, softer background (same face size), you…",
+      options: ["Step in and zoom out", "Stay put and zoom out", "Step back and zoom in"], answer: 2,
+      why: "Stepping back and zooming in keeps the face the same size and magnifies the background behind it." },
+    { q: "Hand-held at 135 mm. Slowest shutter by the rule of thumb?",
+      options: ["About 1/135 s", "About 1/13 s.", "About 1/1350 s"], answer: 0,
+      why: "1 ÷ focal length. On a real camera, use the nearest setting that's shorter, like 1/160." },
+  ]);
+
+  CameraSim.mount(document.getElementById("sim-leaves"), {
+    id: "l4-leaves", scene: "park-focus", tapFocus: true, showDof: true,
+    start: { aperture: "8", shutter: "1/125", iso: "100", focus: "foreground" },
+    goals: { exposure: 0.5, sharp: ["subject"], maxSubjectBlur: 3, minBackgroundBlur: 8 },
+  });
+  CameraSim.mount(document.getElementById("sim-two"), {
+    id: "l4-two", scene: "two-friends", tapFocus: true, showDof: true,
+    start: { aperture: "1.8", shutter: "1/1250", iso: "100", focus: "friendA" },
+    goals: { exposure: 0.5, sharp: ["friendA", "friendB"], maxSubjectBlur: 3, maxShake: 3 },
+  });
+
+  Quiz.mount(document.getElementById("quiz"), [
+    { q: "Compared with f/8, the sharp zone at f/1.8 is…",
+      options: ["Thinner than at f/8", "Thicker than at f/8", "Not tied to aperture"], answer: 0,
+      why: "A wider aperture (smaller f-number) gives a thinner sharp zone. That's also why its background is blurrier." },
+    { q: "Portrait at f/2. Where should the focus point go?",
+      options: ["On the person's chest", "On one of their eyes", "On the trees behind"], answer: 1,
+      why: "With a thin sharp zone, whatever you focus on is what comes out sharpest. Viewers look at the eyes first." },
+    { q: "Two people, one a step behind the other. The one at the back is soft. Fix?",
+      options: ["Use a smaller f-number", "Use a faster shutter", "Use a bigger f-number"], answer: 2,
+      why: "A bigger f-number deepens the sharp zone. f/5.6–f/8 is a common starting point for groups." },
+    { q: "Shooting through leaves, the camera focused on the leaves. On a real camera you…",
+      options: ["Raise ISO until the face is sharp", "Move the AF point to the face", "Use a slower shutter to fix it"], answer: 1,
+      why: "Missed focus is about where the focus point is. Exposure settings can't fix it. Pick a single point and put it on the face." },
+  ]);
+</script>
+</body>
+</html>

@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hovering Is Expensive</title>
+<style>/* course.css */
+/* course.css — shared stylesheet for every lesson and reference page.
+   Tufte-inspired: one readable column, generous margins, notes in the margin on wide screens. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --paper: #fffdf8;
+  --ink: #1d1b18;
+  --ink-soft: #5b564e;
+  --rule: #e4ddd0;
+  --accent: #b5541c;      /* burnt orange: engines, emphasis */
+  --accent-soft: #f6e6da;
+  --good: #2f7d4f;
+  --good-soft: #e2f1e7;
+  --bad: #a83232;
+  --bad-soft: #f7e1e1;
+  --note-bg: #f5f1e8;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+    --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+    --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #17161a; --ink: #ece7de; --ink-soft: #a59f94; --rule: #34313a;
+  --accent: #f09a5d; --accent-soft: #3a2a20; --good: #6fcf97; --good-soft: #1d3326;
+  --bad: #ef8a8a; --bad-soft: #3b2222; --note-bg: #211f25;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 19px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 680px; margin: 0 auto; padding: 3rem 16px 5rem; position: relative; }
+main.wide { max-width: 920px; }
+
+header.lesson-head { margin-bottom: 2.5rem; }
+.kicker { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: 2.3rem; line-height: 1.12; font-weight: 400; margin: .3rem 0 .6rem; letter-spacing: -.01em; }
+h2 { font-size: 1.35rem; font-weight: 600; margin: 2.6rem 0 .6rem; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 1.6rem 0 .4rem; }
+.subtitle { font-style: italic; color: var(--ink-soft); font-size: 1.15rem; margin: 0; }
+p { margin: 0 0 1rem; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+b, strong { font-weight: 600; }
+code, kbd, .mono { font-family: var(--mono); font-size: .82em; }
+kbd { border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em; background: var(--note-bg); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+
+/* Margin notes: in the right margin on wide screens, inline boxes on narrow ones. */
+.margin {
+  font-size: .78rem; line-height: 1.45; color: var(--ink-soft);
+  background: var(--note-bg); border-radius: 6px; padding: .6rem .75rem; margin: 0 0 1rem;
+}
+@media (min-width: 1160px) {
+  .margin { float: right; clear: right; width: 230px; margin-right: -270px; background: none; padding: 0; border-left: 2px solid var(--rule); padding-left: .7rem; }
+}
+
+/* Key idea callout */
+.idea { border-left: 3px solid var(--accent); padding: .2rem 0 .2rem 1rem; margin: 1.5rem 0; font-size: 1.1rem; }
+.idea p:last-child { margin: 0; }
+
+/* Definition list for the few words a lesson introduces */
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0 1.5rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { dl.terms { grid-template-columns: 1fr; } dl.terms dd { margin-bottom: .5rem; } }
+
+/* Step labels */
+.step { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: -.3rem; }
+
+/* Boxes */
+.box { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
+.box.source { background: var(--note-bg); border: 0; }
+.box.ask { border-style: dashed; }
+.box h3 { margin-top: 0; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+.formula { font-family: var(--mono); font-size: .95rem; text-align: center; margin: 1rem 0; }
+
+nav.course { font-family: var(--mono); font-size: .72rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 3rem; }
+nav.course a { text-decoration: none; }
+
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 1rem 0; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; }
+
+@media print {
+  html { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .no-print, nav.course { display: none !important; }
+  a { color: inherit; }
+  .box, .idea, table { break-inside: avoid; }
+}
+
+</style>
+<script>/* lander-sim.js */
+/* lander-sim.js — powered-descent simulator for the Moon (lessons 6+).
+ *
+ *   new LanderSim(rootEl, {
+ *     mode: '1d' | '2d',        // '1d': straight down, engine points up. '2d': full descent from orbit.
+ *     alt: 2000, vv: -40, vh: 0, // start: altitude (m), vertical speed (m/s, + = up), horizontal speed (m/s)
+ *     dry: 7000, fuel: 600,      // masses (kg)
+ *     thrust: 45040, isp: 311,   // max thrust (N), specific impulse (s): roughly the Apollo LM descent engine
+ *     gear: { vv: 3, vh: 2 },    // the most the landing legs can take (m/s)
+ *     warps: [1, 2, 5, 10],
+ *     goals: [{ text, check(info, sim), note(info, sim) }], onGoal(i, info)
+ *   })
+ *
+ * Physics: point-mass Moon gravity on a curved, airless, non-rotating Moon, so orbital
+ * speed, centrifugal relief and gravity losses all fall out naturally. Mass falls as fuel burns
+ * (rocket equation), so the same throttle pushes harder late in the burn.
+ *
+ * Predictions, drawn every frame:
+ *   orange path: where you go if you hold the current throttle and attitude
+ *   grey dashed: where you go if you cut the engine (ballistic)
+ *   green dot / red X: where you stop if you go to FULL throttle, braking against your motion, right now
+ *
+ * info: { alt, vv, vh, speed, fuel, fuelPct, dvLeft, dvUsed, throttle, pitch, retro, t,
+ *         landed: null | { ok, vv, vh, fuelPct, dvUsed, t }, flights, stopAlt, ballisticImpact }
+ */
+(function (global) {
+  'use strict';
+  const MU = 4.9028e12, R = 1737400, G0 = 9.80665, GSURF = MU / (R * R);
+  const fmt = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const fmtDist = m => Math.abs(m) >= 10000 ? `${fmt(m / 1000)} km` : Math.abs(m) >= 1000 ? `${fmt(m / 1000, 1)} km` : `${fmt(m)} m`;
+
+  const CSS = `
+  .lsim { position: relative; margin: 1.5rem 0; border-radius: 10px; overflow: hidden; background: #0a0d16; color: #dfe6f5; font-family: var(--mono, monospace); outline: none; }
+  .lsim:focus-visible { box-shadow: 0 0 0 2px var(--accent, #f09a5d); }
+  .lsim-stage { position: relative; height: min(66vh, 520px); min-height: 360px; }
+  .lsim canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .lsim-hud { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 12px; line-height: 1.6; padding: 8px 12px; background: #0e1322; border-top: 1px solid #222b45; }
+  .lsim-hud .k { color: #8090b0; margin-right: 8px; }
+  .lsim-hud .v { color: #fff; font-weight: 600; }
+  .lsim-hud .warn { color: #ff8a7a; } .lsim-hud .ok { color: #7fe0a0; }
+  .lsim-bar { display: inline-block; width: 70px; height: 7px; background: #222a40; border-radius: 4px; vertical-align: middle; overflow: hidden; }
+  .lsim-bar i { display: block; height: 100%; background: #f6b26b; }
+  .lsim-hint { font-size: 10.5px; color: #7684a6; padding: 0 12px 8px; background: #121829; }
+  .lsim-banner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: min(460px, 90%); text-align: center; font-size: 13px; line-height: 1.5; background: rgba(20,24,40,.95); border: 1px solid #3a4466; border-radius: 8px; padding: 12px; }
+  .lsim-banner.bad { border-color: #ff8a7a; color: #ffc9c0; } .lsim-banner.good { border-color: #7fe0a0; color: #d4f5df; }
+  .lsim-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #121829; border-top: 1px solid #222b45; font-size: 12px; }
+  .lsim button { font: inherit; color: #dfe6f5; background: #1d2540; border: 1px solid #2e3a60; border-radius: 6px; padding: 6px 9px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .lsim button:hover { border-color: #5a6aa0; }
+  .lsim button.on { background: #f09a5d; color: #1a0e05; border-color: #f09a5d; }
+  .lsim .lbl { color: #8090b0; }
+  .lsim .sp { flex: 1; }
+  .lsim .warp { min-width: 30px; text-align: center; color: #fff; }
+  .lsim-goals { list-style: none; margin: 0; padding: 10px 14px 14px; background: #0e1322; border-top: 1px solid #222b45; font-family: var(--serif, Georgia, serif); font-size: 15px; counter-reset: g; }
+  .lsim-goals li { padding: 8px 0 8px 30px; position: relative; color: #6c7896; border-bottom: 1px solid #1a2138; }
+  .lsim-goals li:last-child { border-bottom: 0; }
+  .lsim-goals li::before { counter-increment: g; content: counter(g); position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3a4466; font: 11px/20px var(--mono, monospace); text-align: center; }
+  .lsim-goals li.current { color: #fff; } .lsim-goals li.current::before { border-color: #f09a5d; color: #f09a5d; }
+  .lsim-goals li.done { color: #aab6d0; } .lsim-goals li.done::before { content: '✓'; background: #2f7d4f; border-color: #2f7d4f; color: #fff; }
+  .lsim-goals .note { display: block; margin-top: 4px; font-size: 14px; color: #f3d3b8; }
+  `;
+
+  /* Pure physics: state {x, y, vx, vy, m}. */
+  function frameAt(s) {
+    const r = Math.hypot(s.x, s.y), ux = s.x / r, uy = s.y / r;
+    return { r, ux, uy, ex: -uy, ey: ux };   // up and east (counter-clockwise) unit vectors
+  }
+  function thrustDir(s, ctl) {
+    const f = frameAt(s);
+    if (ctl.retro) {
+      const v = Math.hypot(s.vx, s.vy);
+      if (v > 0.3) return [-s.vx / v, -s.vy / v];
+      return [f.ux, f.uy];
+    }
+    const vh = s.vx * f.ex + s.vy * f.ey, hs = vh >= 0 ? 1 : -1;
+    const th = ctl.pitch * Math.PI / 180;
+    return [Math.cos(th) * -hs * f.ex + Math.sin(th) * f.ux, Math.cos(th) * -hs * f.ey + Math.sin(th) * f.uy];
+  }
+  function step(s, ctl, P, dt) {
+    const f = frameAt(s), r3 = f.r * f.r * f.r;
+    let ax = -MU * s.x / r3, ay = -MU * s.y / r3, m = s.m;
+    const thr = s.m > P.dry + 1e-6 ? ctl.throttle : 0;
+    if (thr > 0) {
+      const [dx, dy] = thrustDir(s, ctl), a = thr * P.thrust / s.m;
+      ax += a * dx; ay += a * dy;
+      m = Math.max(P.dry, s.m - thr * P.thrust / (P.isp * G0) * dt);
+    }
+    const vx = s.vx + ax * dt, vy = s.vy + ay * dt;
+    return { x: s.x + vx * dt, y: s.y + vy * dt, vx, vy, m };
+  }
+  function measure(s) {
+    const f = frameAt(s);
+    return { alt: f.r - R, vv: s.vx * f.ux + s.vy * f.uy, vh: s.vx * f.ex + s.vy * f.ey, ang: Math.atan2(s.y, s.x) };
+  }
+
+  class LanderSim {
+    constructor(root, o = {}) {
+      if (!document.getElementById('lsim-css')) { const st = document.createElement('style'); st.id = 'lsim-css'; st.textContent = CSS; document.head.appendChild(st); }
+      this.root = root;
+      this.o = Object.assign({ mode: '2d', alt: 15000, vv: 0, vh: o.mode === '1d' ? 0 : 1690, dry: 7000, fuel: 8200, thrust: 45040, isp: 311, gear: { vv: 3, vh: 2 }, warps: [1, 2, 5, 10], warpIdx: 0, pitch: 0 }, o);
+      this.P = { dry: this.o.dry, thrust: this.o.thrust, isp: this.o.isp };
+      this.is1d = this.o.mode === '1d';
+      if (this.is1d) this.o.vh = 0;   // straight down: no sideways motion
+      this.goalDefs = o.goals || []; this.onGoal = o.onGoal || (() => {});
+      this.goals = this.goalDefs.map(g => ({ ...g, done: false, noteHtml: '' }));
+      this.flights = 0; this.keys = {};
+      this.stars = Array.from({ length: 120 }, () => [Math.random(), Math.random(), Math.random()]);
+      this.build(); this.reset();
+      this.last = null; requestAnimationFrame(t => this.loop(t));
+    }
+
+    build() {
+      const r = this.root, d2 = !this.is1d;
+      r.classList.add('lsim'); r.tabIndex = 0;
+      r.innerHTML = `
+        <div class="lsim-stage"><canvas></canvas>
+          <div class="lsim-banner" hidden></div></div>
+        <div class="lsim-hud"></div>
+        <div class="lsim-hint-src" hidden>Click the sim, then: <b>W/S</b> throttle up/down · <b>Z</b> full · <b>X</b> cut${d2 ? ' · <b>A/D</b> pitch · <b>T</b> retrograde hold' : ''} · <b>Space</b> pause · <b>[ ]</b> warp · <b>R</b> fly again</div>
+        <div class="lsim-row">
+          <span class="lbl">throttle</span>
+          <button data-a="cut">Cut</button><button data-h="thr,-1">−</button><button data-h="thr,1">+</button><button data-a="full">Full</button>
+          ${d2 ? `<span class="lbl" style="margin-left:8px">pitch</span><button data-h="pitch,-1">▼ flatter</button><button data-h="pitch,1">▲ steeper</button><button data-a="retro">Retrograde hold</button>` : ''}
+          <span class="sp"></span>
+          <button data-a="pause">Pause</button><button data-a="slower">«</button><span class="warp"></span><button data-a="faster">»</button>
+          <button data-a="reset">Fly again</button>
+        </div>
+        <div class="lsim-hint"></div>
+        <ol class="lsim-goals"></ol>`;
+      this.canvas = r.querySelector('canvas'); this.ctx = this.canvas.getContext('2d');
+      this.hud = r.querySelector('.lsim-hud');
+      const hs = r.querySelector('.lsim-hint-src'); r.querySelector('.lsim-hint').innerHTML = hs.innerHTML; hs.remove(); this.banner = r.querySelector('.lsim-banner');
+      this.goalsEl = r.querySelector('.lsim-goals'); this.warpEl = r.querySelector('.warp');
+      this.pauseBtn = r.querySelector('[data-a=pause]'); this.retroBtn = r.querySelector('[data-a=retro]');
+      if (!this.goalDefs.length) this.goalsEl.remove();
+      r.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => this.act(b.dataset.a)));
+      r.querySelectorAll('[data-h]').forEach(b => {
+        const [k, d] = b.dataset.h.split(',');
+        b.addEventListener('pointerdown', e => { e.preventDefault(); this.keys[k] = +d; b.setPointerCapture?.(e.pointerId); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => { this.keys[k] = 0; }));
+      });
+      const map = { w: ['thr', 1], arrowup: ['thr', 1], s: ['thr', -1], arrowdown: ['thr', -1], a: ['pitch', -1], arrowleft: ['pitch', -1], d: ['pitch', 1], arrowright: ['pitch', 1] };
+      r.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase(), m = map[k];
+        if (m && (m[0] === 'thr' || d2)) { e.preventDefault(); this.keys[m[0]] = m[1]; return; }
+        if (k === 'z') this.act('full'); else if (k === 'x') this.act('cut');
+        else if (k === 't' && d2) this.act('retro');
+        else if (k === ' ') { e.preventDefault(); if (!e.repeat) this.act('pause'); }
+        else if (k === '[' || k === ',') this.act('slower'); else if (k === ']' || k === '.') this.act('faster');
+        else if (k === 'r') this.act('reset');
+      });
+      r.addEventListener('keyup', e => { const m = map[e.key.toLowerCase()]; if (m) this.keys[m[0]] = 0; });
+      r.addEventListener('blur', () => { this.keys = {}; });
+      r.addEventListener('pointerdown', () => r.focus({ preventScroll: true }));
+    }
+
+    act(a) {
+      if (a === 'cut') this.ctl.throttle = 0;
+      if (a === 'full') this.ctl.throttle = 1;
+      if (a === 'retro') { this.ctl.retro = !this.ctl.retro; this.retroBtn.classList.toggle('on', this.ctl.retro); }
+      if (a === 'pause') { this.paused = !this.paused; this.pauseBtn.textContent = this.paused ? 'Play' : 'Pause'; }
+      if (a === 'slower') this.warpIdx = Math.max(0, this.warpIdx - 1);
+      if (a === 'faster') this.warpIdx = Math.min(this.o.warps.length - 1, this.warpIdx + 1);
+      if (a === 'reset') this.reset();
+    }
+
+    reset() {
+      const o = this.o, ang = Math.PI / 2, r = R + o.alt;
+      const ux = Math.cos(ang), uy = Math.sin(ang), ex = -uy, ey = ux;
+      this.s = { x: r * ux, y: r * uy, vx: o.vh * ex + o.vv * ux, vy: o.vh * ey + o.vv * uy, m: o.dry + o.fuel };
+      this.ang0 = ang; this.t = 0; this.dvUsed = 0;
+      this.ctl = { throttle: 0, pitch: this.is1d ? 90 : o.pitch, retro: false };
+      if (this.retroBtn) this.retroBtn.classList.remove('on');
+      this.landed = null; this.paused = false; this.pauseBtn.textContent = 'Pause'; this.warpIdx = o.warpIdx;
+      this.trail = []; this.trailT = 0; this.view = null;
+      this.banner.hidden = true; this.renderGoals();
+    }
+
+    dvLeft() { return this.P.isp * G0 * Math.log(this.s.m / this.P.dry); }
+
+    /* ---------- predictions ---------- */
+    simulate(s, ctl, maxT, dt, stopWhenStopped) {
+      const pts = [{ ...measure(s), t: 0 }];
+      let t = 0, end = null;
+      while (t < maxT) {
+        s = step(s, ctl, this.P, dt); t += dt;
+        const m = measure(s);
+        if (pts.length < 2000 && (t % (dt * 4) < dt)) pts.push({ ...m, t });
+        if (m.alt <= 0) { end = { type: 'impact', ...m, t, speed: Math.hypot(m.vv, m.vh) }; pts.push({ ...m, t }); break; }
+        if (stopWhenStopped && Math.hypot(s.vx, s.vy) < 0.5) { end = { type: 'stop', ...m, t }; pts.push({ ...m, t }); break; }
+        if (s.m <= this.P.dry + 1e-6 && stopWhenStopped) { end = { type: 'fuel', ...m, t }; break; }
+      }
+      if (!end) end = { type: 'none', ...measure(s), t };
+      return { pts, end };
+    }
+    predict() {
+      const horizon = this.is1d ? 200 : 1200, dt = this.is1d ? 0.1 : 0.5;
+      this.pCur = this.simulate(this.s, { ...this.ctl }, horizon, dt, false);
+      this.pBal = this.simulate(this.s, { throttle: 0, pitch: 90, retro: false }, horizon, dt, false);
+      this.pStop = this.simulate(this.s, { throttle: 1, pitch: 90, retro: true }, horizon, dt, true);
+    }
+
+    info() {
+      const m = measure(this.s);
+      return {
+        alt: m.alt, vv: m.vv, vh: m.vh, speed: Math.hypot(m.vv, m.vh), fuel: this.s.m - this.P.dry,
+        fuelPct: 100 * (this.s.m - this.P.dry) / this.o.fuel, dvLeft: this.dvLeft(), dvUsed: this.dvUsed,
+        throttle: this.ctl.throttle, pitch: this.ctl.pitch, retro: this.ctl.retro, t: this.t,
+        landed: this.landed, flights: this.flights,
+        stop: this.pStop ? this.pStop.end : null, ballistic: this.pBal ? this.pBal.end : null,
+      };
+    }
+
+    loop(ts) {
+      const dtReal = this.last == null ? 0 : Math.min(0.05, (ts - this.last) / 1000);
+      this.last = ts;
+      if (this.keys.thr) this.ctl.throttle = Math.min(1, Math.max(0, this.ctl.throttle + this.keys.thr * 0.6 * dtReal));
+      if (this.keys.pitch && !this.is1d) { if (this.ctl.retro) this.act('retro'); this.ctl.pitch = Math.min(90, Math.max(-30, this.ctl.pitch + this.keys.pitch * 30 * dtReal)); }
+      if (!this.landed && !this.paused) {
+        const T = this.o.warps[this.warpIdx] * dtReal, n = Math.ceil(T / 0.02);
+        for (let i = 0; i < n; i++) {
+          const before = this.s.m;
+          this.s = step(this.s, this.ctl, this.P, T / n); this.t += T / n;
+          if (this.s.m < before) this.dvUsed += this.P.isp * G0 * Math.log(before / this.s.m);
+          const m = measure(this.s);
+          this.trailT += T / n;
+          if (this.trailT > (this.is1d ? 0.2 : 2)) { this.trailT = 0; this.trail.push(m); if (this.trail.length > 3000) this.trail.shift(); }
+          if (m.alt <= 0) { this.touchdown(m); break; }
+        }
+      }
+      if (!this.landed) this.predict();
+      this.checkGoals(); this.draw(); this.updateHud();
+      requestAnimationFrame(t => this.loop(t));
+    }
+
+    touchdown(m) {
+      const g = this.o.gear, ok = -m.vv <= g.vv && Math.abs(m.vh) <= g.vh;
+      this.flights++;
+      this.landed = { ok, vv: m.vv, vh: m.vh, fuelPct: 100 * (this.s.m - this.P.dry) / this.o.fuel, dvUsed: this.dvUsed, t: this.t };
+      this.ctl.throttle = 0;
+      const sp = `down ${fmt(-m.vv, 1)} m/s${this.is1d ? '' : `, sideways ${fmt(Math.abs(m.vh), 1)} m/s`}`;
+      if (ok) this.showBanner(`<b>The Eagle has landed.</b><br>Touchdown: ${sp}. Fuel left: ${fmt(this.landed.fuelPct)}%. Δv used: ${fmt(this.dvUsed)} m/s.<br>Press <b>Fly again</b> (R) to try another landing.`, 'good');
+      else this.showBanner(`<b>Crash.</b> Touchdown: ${sp}. The legs survive up to ${g.vv} m/s down${this.is1d ? '' : ` and ${g.vh} m/s sideways`}.<br>Press <b>Fly again</b> (R).`, 'bad');
+    }
+    showBanner(html, cls) { this.banner.innerHTML = html; this.banner.hidden = false; this.banner.className = 'lsim-banner ' + (cls || ''); }
+
+    renderGoals() {
+      if (!this.goalDefs.length) return;
+      const cur = this.goals.findIndex(g => !g.done);
+      this.goalsEl.innerHTML = this.goals.map((g, i) => `<li class="${g.done ? 'done' : i === cur ? 'current' : ''}">${g.text}${g.noteHtml ? `<span class="note">${g.noteHtml}</span>` : ''}</li>`).join('');
+    }
+    checkGoals() {
+      const idx = this.goals.findIndex(g => !g.done);
+      if (idx < 0) return;
+      const g = this.goals[idx], info = this.info();
+      if (g.check(info, this)) {
+        g.done = true; g.noteHtml = typeof g.note === 'function' ? g.note(info, this) : (g.note || '');
+        this.renderGoals(); this.onGoal(idx, info);
+      }
+    }
+
+    /* ---------- drawing ---------- */
+    draw() {
+      const c = this.canvas, dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      const g = this.ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = '#0a0d16'; g.fillRect(0, 0, W, H);
+      for (const [sx, sy, b] of this.stars) { g.fillStyle = `rgba(255,255,255,${0.1 + b * 0.35})`; g.fillRect(sx * W, sy * H * 0.85, 1, 1); }
+      g.font = '11px ' + getComputedStyle(this.root).fontFamily;
+      if (this.is1d) this.draw1d(g, W, H); else this.draw2d(g, W, H);
+    }
+
+    groundY(H) { return H - 40; }
+
+    drawLander(g, x, y, dirAngle, size) {
+      // dirAngle: screen angle of the engine's thrust (the way the lander's top points)
+      g.save(); g.translate(x, y); g.rotate(dirAngle + Math.PI / 2);
+      const s = size;
+      if (this.ctl.throttle > 0 && !this.landed && this.s.m > this.P.dry) {
+        const fl = s * (0.8 + 1.6 * this.ctl.throttle) * (0.85 + Math.random() * 0.3);
+        g.beginPath(); g.moveTo(-s * .35, s * .55); g.lineTo(0, s * .55 + fl); g.lineTo(s * .35, s * .55); g.fillStyle = '#ffb04a'; g.fill();
+      }
+      g.fillStyle = this.landed && !this.landed.ok ? '#ff6b5a' : '#e9e4d8';
+      g.beginPath(); g.moveTo(-s * .5, s * .1); g.lineTo(-s * .35, -s * .55); g.lineTo(s * .35, -s * .55); g.lineTo(s * .5, s * .1); g.closePath(); g.fill();
+      g.fillStyle = '#c9a85a'; g.fillRect(-s * .55, s * .1, s * 1.1, s * .35);
+      g.strokeStyle = '#c9a85a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s * .5, s * .4); g.lineTo(-s * .8, s * .8); g.moveTo(s * .5, s * .4); g.lineTo(s * .8, s * .8); g.stroke();
+      g.restore();
+    }
+
+    draw1d(g, W, H) {
+      const m = measure(this.s), gy = this.groundY(H), top = 40;
+      let maxAlt = Math.max(m.alt, this.o.alt) * 1.08;
+      if (this.pStop && this.pStop.end.type === 'stop') maxAlt = Math.max(maxAlt, this.pStop.end.alt * 1.1);
+      this.view = this.view == null ? maxAlt : this.view + (maxAlt - this.view) * 0.05;
+      const Y = a => gy - (a / this.view) * (gy - top);
+      // ground
+      g.fillStyle = '#3a3833'; g.fillRect(0, gy, W, H - gy); g.fillStyle = '#56534b'; g.fillRect(0, gy, W, 3);
+      // altitude scale
+      const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), k = v / p; return (k < 2 ? 1 : k < 5 ? 2 : 5) * p; };
+      const tick = nice(this.view / 5);
+      g.strokeStyle = 'rgba(160,175,210,.12)'; g.fillStyle = '#6f7c9c'; g.textAlign = 'right'; g.textBaseline = 'middle';
+      for (let a = tick; a < this.view; a += tick) { const y = Y(a); g.beginPath(); g.moveTo(54, y); g.lineTo(W - 10, y); g.stroke(); g.fillText(`${fmt(a)} m`, 50, y); }
+      const x = W * 0.42;
+      // predictions
+      if (!this.landed && this.pStop) {
+        const e = this.pStop.end, xm = x + 60;
+        g.textAlign = 'left';
+        if (e.type === 'stop') {
+          const y = Y(e.alt); g.strokeStyle = '#7fe0a0'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x - 30, y); g.lineTo(xm, y); g.stroke(); g.setLineDash([]);
+          g.fillStyle = '#7fe0a0'; g.fillText(`full burn now: you stop at ${fmt(e.alt)} m`, xm + 6, y);
+        } else if (e.type === 'impact') {
+          g.fillStyle = '#ff8a7a'; g.fillText(`full burn now: too late, you hit at ${fmt(e.speed, 1)} m/s`, xm + 6, gy - 12);
+        } else if (e.type === 'fuel') {
+          g.fillStyle = '#ff8a7a'; g.fillText('full burn now: fuel runs out first', xm + 6, gy - 12);
+        }
+        const b = this.pBal.end;
+        if (b.type === 'impact') { g.fillStyle = '#9aa6c4'; g.fillText(`engine off: you hit at ${fmt(b.speed, 1)} m/s in ${fmt(b.t, 1)} s`, xm + 6, gy - 28); }
+        const c2 = this.pCur.end;
+        if (this.ctl.throttle > 0 && c2.type === 'impact') { g.fillStyle = '#f6b26b'; g.fillText(`this throttle: you touch down at ${fmt(c2.speed, 1)} m/s`, xm + 6, gy - 44); }
+      }
+      this.drawLander(g, x, Math.min(Y(m.alt), gy) - 12, -Math.PI / 2, 22);
+      // velocity arrow
+      const vy = -m.vv, len = Math.min(80, Math.abs(vy) * 1.2);
+      if (len > 3) { const y0 = Y(m.alt) - 12, dir = Math.sign(vy); g.strokeStyle = '#9fd3ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 30, y0); g.lineTo(x - 30, y0 + dir * len); g.stroke(); g.beginPath(); g.moveTo(x - 34, y0 + dir * (len - 6)); g.lineTo(x - 30, y0 + dir * len); g.lineTo(x - 26, y0 + dir * (len - 6)); g.stroke(); g.lineWidth = 1; }
+    }
+
+    draw2d(g, W, H) {
+      const m = measure(this.s), gy = this.groundY(H);
+
+      // Travel is counter-clockwise (east), so distance ahead = R * (angle - current angle).
+      const dr = a => R * (a - m.ang);
+      const paths = [this.pCur, this.pBal];
+      let maxS = 2000, minS = -500, maxA = Math.max(m.alt * 1.15, 200);
+      if (!this.landed) for (const p of paths) for (const q of p.pts) { const s = dr(q.ang); if (q.alt > -1) { maxS = Math.max(maxS, Math.min(s, 900000)); maxA = Math.max(maxA, Math.min(q.alt * 1.1, m.alt * 3 + 500)); } }
+      if (this.pStop && !this.landed) maxS = Math.max(maxS, dr(this.pStop.end.ang));
+      minS = -0.08 * maxS;
+      const tgt = { maxS, minS, maxA };
+      this.view = this.view == null ? tgt : { maxS: this.view.maxS + (tgt.maxS - this.view.maxS) * 0.06, minS: this.view.minS + (tgt.minS - this.view.minS) * 0.06, maxA: this.view.maxA + (tgt.maxA - this.view.maxA) * 0.06 };
+      const v = this.view, left = 60, right = W - 16, top = 34;
+      const X = s => left + (s - v.minS) / (v.maxS - v.minS) * (right - left);
+      const Y = a => gy - a / v.maxA * (gy - top);
+      // grid
+      const nice = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), k = x / p; return (k < 2 ? 1 : k < 5 ? 2 : 5) * p; };
+      g.strokeStyle = 'rgba(160,175,210,.1)'; g.fillStyle = '#6f7c9c'; g.textAlign = 'right'; g.textBaseline = 'middle';
+      const ta = nice(v.maxA / 5); for (let a = ta; a < v.maxA; a += ta) { const y = Y(a); g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke(); g.fillText(fmtDist(a), left - 4, y); }
+      const ts = nice((v.maxS - v.minS) / 6); g.textAlign = 'center'; g.textBaseline = 'top';
+      for (let s = 0; s < v.maxS; s += ts) { const x = X(s); g.beginPath(); g.moveTo(x, top); g.lineTo(x, gy); g.stroke(); g.fillText(fmtDist(s), x, gy + 8); }
+      g.fillStyle = '#3a3833'; g.fillRect(0, gy, W, 3);
+      g.fillStyle = '#56534b'; g.fillRect(0, gy, W, 2);
+      g.fillStyle = '#6f7c9c'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('altitude', 6, 8);
+      g.textAlign = 'right'; g.fillText('distance ahead →  (vertical scale exaggerated)', right, gy + 20);
+      // trail
+      const line = (pts, style, dash, wdt = 2) => { if (pts.length < 2) return; g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = style; g.lineWidth = wdt; pts.forEach((q, k) => { const x = X(dr(q.ang)), y = Y(Math.max(0, q.alt)); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
+      g.save(); g.beginPath(); g.rect(left, 0, right - left + 16, gy + 2); g.clip();
+      line(this.trail, 'rgba(120,200,255,.35)', null, 1.5);
+      if (!this.landed) {
+        line(this.pBal.pts, 'rgba(160,170,200,.55)', [5, 6], 1.3);
+        line(this.pCur.pts, '#f6b26b', null, 2);
+        const xm = (e, col) => { const x = X(dr(e.ang)), y = Y(Math.max(0, e.alt)); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 5, y - 5); g.lineTo(x + 5, y + 5); g.moveTo(x + 5, y - 5); g.lineTo(x - 5, y + 5); g.stroke(); return [x, y]; };
+        const ce = this.pCur.end;
+        if (ce.type === 'impact') { const [x, y] = xm(ce, ce.speed > 3 ? '#ff6b5a' : '#7fe0a0'); g.fillStyle = '#f6b26b'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(`${fmt(ce.speed, 1)} m/s`, x, y - 8); }
+        const se = this.pStop.end;
+        if (se.type === 'stop') { const x = X(dr(se.ang)), y = Y(se.alt); g.beginPath(); g.arc(x, y, 5, 0, 7); g.fillStyle = '#7fe0a0'; g.fill(); g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(`full brake: stop at ${fmtDist(se.alt)}`, x + 8, y - 4); }
+        else if (se.type === 'impact') { const [x, y] = xm(se, '#ff6b5a'); g.fillStyle = '#ff8a7a'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(`full brake: hits at ${fmt(se.speed)} m/s`, x - 8, y - 26); }
+      }
+      // lander (orientation shown in the attitude gauge, not here)
+      g.restore();
+      const lx = X(0), ly = Y(Math.max(0, m.alt));
+      g.beginPath(); g.arc(lx, ly, 5, 0, 7); g.fillStyle = this.landed && !this.landed.ok ? '#ff6b5a' : '#fff'; g.fill();
+      this.drawGauge(g, W - 112, 96, 58);
+    }
+
+    /* Attitude gauge: true angles (no exaggeration). Horizon, velocity and thrust direction. */
+    drawGauge(g, cx, cy, r) {
+      const f = frameAt(this.s), m = measure(this.s);
+      g.fillStyle = 'rgba(14,19,34,.88)'; g.beginPath(); g.arc(cx, cy, r + 10, 0, 7); g.fill();
+      g.strokeStyle = '#2e3a60'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      g.strokeStyle = '#56534b'; g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke();
+      g.fillStyle = '#6f7c9c'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('horizon', cx, cy + 3);
+      const toLocal = (dx, dy) => [dx * f.ex + dy * f.ey, dx * f.ux + dy * f.uy];   // (east, up)
+      const arrow = (e, u, col, label) => {
+        const L = Math.hypot(e, u) || 1, x = cx + e / L * r * .85, y = cy - u / L * r * .85;
+        g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+        g.beginPath(); g.arc(x, y, 3, 0, 7); g.fillStyle = col; g.fill();
+        g.fillStyle = col; g.textAlign = x >= cx ? 'left' : 'right'; g.textBaseline = 'middle'; g.fillText(label, x + (x >= cx ? 5 : -5), y);
+      };
+      arrow(m.vh, m.vv, '#9fd3ff', 'motion');
+      const [dx, dy] = thrustDir(this.s, this.ctl), [te, tu] = toLocal(dx, dy);
+      arrow(te, tu, '#f6b26b', 'thrust');
+      g.lineWidth = 1;
+    }
+
+    updateHud() {
+      const i = this.info(), row = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
+      const vvCls = !this.landed && i.alt < 50 && -i.vv > this.o.gear.vv ? 'warn' : '';
+      let h = row('Altitude', fmtDist(i.alt)) +
+        row('Vertical', `<span class="${vvCls}">${i.vv >= 0 ? '↑' : '↓'} ${fmt(Math.abs(i.vv), 1)} m/s</span>`);
+      if (!this.is1d) h += row('Horizontal', `${fmt(Math.abs(i.vh), 1)} m/s`);
+      h += row('Throttle', `<span class="lsim-bar"><i style="width:${i.throttle * 100}%"></i></span> ${fmt(i.throttle * 100)}%`);
+      if (!this.is1d) h += row('Pitch', i.retro ? 'retrograde hold' : `${fmt(i.pitch)}° above horizon`);
+      h += row('Fuel', `<span class="${i.fuelPct < 10 ? 'warn' : ''}">${fmt(i.fuelPct, 1)}%</span> · ${fmt(i.dvLeft)} m/s Δv`) +
+        row('Time', `${fmtT(i.t)}${this.paused ? ' · paused' : ''}`);
+      this.hud.innerHTML = h;
+      this.warpEl.textContent = `×${this.o.warps[this.warpIdx]}`;
+    }
+  }
+
+  Object.assign(LanderSim, { MU, R, G0, GSURF, step, measure, thrustDir, fmt });
+  global.LanderSim = LanderSim;
+})(window);
+
+</script>
+<script>/* quiz.js */
+/* quiz.js — reusable quiz widget.
+ *
+ *   new Quiz(rootEl, questions, { mode: 'check' | 'predict' })
+ *
+ * questions: [{ q: 'html', options: ['...', ...], answer: index, explain: 'html' }]
+ *
+ * mode 'check'   – immediate feedback on click, score shown when all are answered.
+ * mode 'predict' – the learner commits to a guess; the truth is shown later by
+ *                  calling quiz.reveal(i) (e.g. when a simulator goal is reached).
+ *
+ * Authoring rule: keep every option the same number of words, and vary the
+ * position of the correct answer. Options are shown in the order given.
+ */
+(function (global) {
+  'use strict';
+
+  const css = `
+  .quiz { margin: 1.5rem 0; }
+  .quiz .q { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1rem; }
+  .quiz .q-num { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; }
+  .quiz .q-text { margin: .2rem 0 .8rem; }
+  .quiz .opts { display: grid; gap: .45rem; }
+  .quiz button.opt {
+    font: inherit; font-size: .95rem; text-align: left; color: var(--ink);
+    background: transparent; border: 1px solid var(--rule); border-radius: 6px;
+    padding: .5rem .75rem; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .quiz button.opt:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz button.opt:disabled { cursor: default; }
+  .quiz button.opt.chosen { border-color: var(--ink-soft); background: var(--note-bg); }
+  .quiz button.opt.right { border-color: var(--good); background: var(--good-soft); }
+  .quiz button.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .quiz .fb { font-size: .9rem; margin-top: .7rem; color: var(--ink-soft); }
+  .quiz .fb:empty { display: none; }
+  .quiz .fb b.ok { color: var(--good); }
+  .quiz .fb b.no { color: var(--bad); }
+  .quiz .score { font-family: var(--mono); font-size: .8rem; color: var(--ink-soft); }
+  `;
+  if (!document.getElementById('quiz-css')) {
+    const s = document.createElement('style'); s.id = 'quiz-css'; s.textContent = css; document.head.appendChild(s);
+  }
+
+  class Quiz {
+    constructor(root, questions, opts = {}) {
+      this.root = root; this.questions = questions; this.mode = opts.mode || 'check';
+      this.label = opts.label || (this.mode === 'predict' ? 'Prediction' : 'Question');
+      this.choices = new Array(questions.length).fill(null);
+      this.revealed = new Array(questions.length).fill(false);
+      this.render();
+    }
+
+    render() {
+      this.root.classList.add('quiz');
+      this.root.innerHTML = '';
+      this.cards = this.questions.map((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'q';
+        card.innerHTML = `<div class="q-num">${this.label} ${i + 1}</div><div class="q-text">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+        const opts = card.querySelector('.opts');
+        q.options.forEach((o, j) => {
+          const b = document.createElement('button');
+          b.className = 'opt'; b.type = 'button'; b.innerHTML = o;
+          b.addEventListener('click', () => this.choose(i, j));
+          opts.appendChild(b);
+        });
+        this.root.appendChild(card);
+        return card;
+      });
+      if (this.mode === 'check') {
+        this.scoreEl = document.createElement('p'); this.scoreEl.className = 'score';
+        this.root.appendChild(this.scoreEl);
+      }
+    }
+
+    choose(i, j) {
+      if (this.choices[i] !== null) return;
+      this.choices[i] = j;
+      const btns = this.cards[i].querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      btns[j].classList.add('chosen');
+      if (this.mode === 'check') this.reveal(i);
+      else this.cards[i].querySelector('.fb').innerHTML = 'Locked in. Now go and test it in the simulator.';
+    }
+
+    reveal(i) {
+      if (this.revealed[i]) return;
+      const q = this.questions[i], j = this.choices[i];
+      const card = this.cards[i];
+      const btns = card.querySelectorAll('button.opt');
+      btns.forEach(b => (b.disabled = true));
+      this.revealed[i] = true;
+      btns[q.answer].classList.add('right');
+      let verdict;
+      if (j === null) verdict = '<b>Answer:</b> ';
+      else if (j === q.answer) verdict = '<b class="ok">Correct.</b> ';
+      else { btns[j].classList.add('wrong'); verdict = '<b class="no">Not quite.</b> '; }
+      if (this.mode === 'predict' && j !== null) verdict = (j === q.answer ? '<b class="ok">Your prediction was right.</b> ' : '<b class="no">Your prediction was off. That surprise is worth remembering.</b> ');
+      card.querySelector('.fb').innerHTML = verdict + (q.explain || '');
+      if (this.mode === 'check') this.updateScore();
+    }
+
+    updateScore() {
+      const answered = this.choices.filter(c => c !== null).length;
+      if (answered < this.questions.length) { this.scoreEl.textContent = `${answered} of ${this.questions.length} answered`; return; }
+      const right = this.choices.filter((c, i) => c === this.questions[i].answer).length;
+      this.scoreEl.textContent = `Score: ${right} / ${this.questions.length}. ` +
+        (right === this.questions.length ? 'Come back tomorrow and try again from memory.' : 'Reload the page tomorrow and retry the ones you missed.');
+    }
+  }
+
+  global.Quiz = Quiz;
+})(window);
+
+</script>
+</head>
+<body>
+<main>
+
+<header class="lesson-head">
+  <div class="kicker">Lesson 6 · Landing · ~15 minutes</div>
+  <h1>Hovering is expensive: land late and hard</h1>
+  <p class="subtitle">The last two kilometres, straight down. Gravity costs you fuel for every second you spend in the air.</p>
+</header>
+
+<p><b>Your win today:</b> you will land a lunar module softly from 2&nbsp;km up while falling at 40&nbsp;m/s, first carefully, then with as little fuel as possible.</p>
+
+<h2>Warm-up</h2>
+<div id="warm"></div>
+
+<h2>The idea</h2>
+
+<p>Near the ground, orbits stop mattering much: you have little sideways speed, and the problem is falling. The Moon pulls you down at 1.62&nbsp;m/s² (<a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html">NASA fact sheet</a>). Your engine pushes up harder than that, so you can slow your fall. The engine's push does two jobs: part of it holds you up against gravity, and only what's left slows you down.</p>
+
+<p class="margin">Apollo's descent was planned with enough fuel for the commander to “hover for up to two minutes” while picking a landing spot. <a href="https://en.wikipedia.org/wiki/Apollo_Lunar_Module">Apollo Lunar Module</a></p>
+
+<p>The part spent holding you up is wasted, and it is paid for every second you spend in the air. This is <b>gravity loss</b>: “the cost of having to hold the rocket up in a gravity field” (<a href="https://en.wikipedia.org/wiki/Gravity_loss">Gravity loss</a>). On the Moon, every second of hovering costs about 1.6&nbsp;m/s of Δv. So a slow, careful descent wastes fuel, and the cheapest landing brakes <em>as late and as hard as possible</em>. With no margin, that becomes very risky, which is why real pilots keep some margin.</p>
+
+<p>The simulator helps you judge when to start braking. The green line shows where you would come to a stop if you went to full throttle <em>right now</em>. While it is above the ground you have time. When it touches the ground, you have to start braking.</p>
+
+<div class="idea">
+  <p>Every second in the air costs Δv to gravity. <b>Brake late and hard</b> to save fuel, but early enough that full power still stops you above the ground.</p>
+</div>
+
+<dl class="terms">
+  <dt>Gravity loss</dt><dd>Δv spent holding yourself up against gravity instead of changing your speed.</dd>
+  <dt>Stopping point</dt><dd>Where you would come to rest if you went to full throttle now.</dd>
+</dl>
+
+<h2>Predict first</h2>
+<div id="predict"></div>
+
+<h2>Fly it</h2>
+<p>Hold <b>W</b> or <b>+</b> to raise the throttle and <b>S</b> or <b>−</b> to lower it. <b>Z</b> is full, <b>X</b> cuts the engine. The landing legs survive up to <b>3&nbsp;m/s</b> downward. These limits are this simulator's, picked to be strict but fair. Mass, thrust and engine efficiency are roughly those of the Apollo lunar module, with only a little fuel left. Press <b>Fly again</b> (R) to retry; completed goals are kept.</p>
+
+<div id="sim"></div>
+
+<h2>What just happened</h2>
+<p>Compare the Δv of your careful landing with your late-and-hard one. The difference is gravity loss: Δv that went into holding you up instead of slowing you down. Your lander also got lighter as it burned fuel, so the same throttle pushed harder near the end. Late braking has to account for that, which is why the green marker moves while you burn.</p>
+<p>Next: the full descent from 15&nbsp;km up and 1.7&nbsp;km/s sideways, where you have to hold yourself up <em>and</em> brake at the same time.</p>
+
+<h2>Check yourself</h2>
+<div id="check"></div>
+
+<div class="box source">
+  <h3>Primary source</h3>
+  <p><a href="https://en.wikipedia.org/wiki/Gravity_loss">Wikipedia, “Gravity loss”</a> (about 8 minutes). It covers the same idea for launching off Earth, where it costs much more. Then read the “Descent” part of <a href="https://en.wikipedia.org/wiki/Apollo_Lunar_Module">“Apollo Lunar Module”</a>.</p>
+</div>
+
+<div class="box ask">
+  <h3>Ask your teacher</h3>
+  <p>Ask me in the terminal. Some questions to try: “Is there a formula for the latest moment I can start braking?” or “Why don't real landers do perfect late-and-hard burns?”</p>
+</div>
+
+<nav class="course">
+  <a href="0005-capture-at-the-moon.html">← Lesson 5: Capture</a>
+  <span>Reference: Moon mission</span>
+  <a href="0007-from-orbit-to-touchdown.html">Lesson 7: Orbit to touchdown →</a>
+</nav>
+</main>
+
+<script>
+const fmt = LanderSim.fmt;
+
+new Quiz(document.getElementById('warm'), [
+  { q: 'To drop from a 110 km lunar orbit towards a landing, Apollo first…', options: ['Raised its apoapsis to 300 km', 'Lowered its periapsis to 15 km', 'Burned straight down at the ground'], answer: 1, explain: 'Descent orbit insertion: a small retrograde burn on the far side (Lesson 5).' },
+  { q: 'To catch up with something ahead of you in orbit, you go…', options: ['Higher and slower', 'Higher and faster', 'Lower and faster'], answer: 2, explain: 'A lower orbit is faster and has a shorter lap (Lessons 1–2).' }
+], { label: 'Warm-up' });
+
+const predict = new Quiz(document.getElementById('predict'), [
+  { q: 'To land using the <b>least fuel</b>, when should you start braking?', options: ['Early, and descend slowly', 'Midway, at half throttle', 'Late, and brake hard'], answer: 2, explain: 'Less time in the air means less Δv lost to gravity.' },
+  { q: 'While you hover perfectly still, how much fuel are you using?', options: ['None, you’re not moving', 'Some every single second', 'Only when you climb'], answer: 1, explain: 'Hovering means the engine exactly cancels gravity, which costs about 1.6 m/s of Δv every second.' }
+], { mode: 'predict' });
+
+let hov = 0, lastT = null, landings = [];
+new LanderSim(document.getElementById('sim'), {
+  mode: '1d', alt: 2000, vv: -40, dry: 7000, fuel: 600, gear: { vv: 3, vh: 2 }, warps: [1, 2, 5], warpIdx: 0,
+  goals: [
+    { text: 'Land softly: touch down at <b>under 3 m/s</b>. Take it slowly if you like.',
+      check: i => i.landed && i.landed.ok,
+      note: i => { landings.push(i.landed.dvUsed); return `Soft landing using ${fmt(i.landed.dvUsed)} m/s of Δv, with ${fmt(i.landed.fuelPct)}% fuel left.`; } },
+    { text: 'Fly again and <b>hover</b>: hold your vertical speed within ±0.5 m/s for <b>10 seconds</b>, above 50 m. Watch the fuel.',
+      check: i => {
+        const ok = !i.landed && i.alt > 50 && Math.abs(i.vv) < 0.5 && i.throttle > 0;
+        if (lastT != null && i.t > lastT && ok) hov += i.t - lastT; else if (!ok) hov = 0;
+        lastT = i.t; return hov >= 10;
+      },
+      note: () => 'Ten seconds of going nowhere cost about 16 m/s of Δv. That is gravity loss.' },
+    { text: 'Now land <b>late and hard</b>: fall freely, go to full throttle when the green stop line nears the ground, and land with <b>under 160 m/s</b> of Δv.',
+      check: i => i.landed && i.landed.ok && i.landed.dvUsed < 160,
+      note: i => `Late-and-hard landing: ${fmt(i.landed.dvUsed)} m/s${landings.length ? `, compared with ${fmt(landings[0])} m/s on your first landing` : ''}. The difference is gravity loss you avoided.` }
+  ],
+  onGoal: n => { if (n === 1) predict.reveal(1); if (n === 2) predict.reveal(0); }
+});
+
+new Quiz(document.getElementById('check'), [
+  { q: 'What is gravity loss?', options: ['Weight lost as fuel burns', 'Δv spent holding yourself up', 'Gravity getting weaker with height', 'Speed lost hitting the ground'], answer: 1, explain: 'It is the part of your engine’s effort that only cancels gravity.' },
+  { q: 'On the Moon, each second of hovering costs about…', options: ['0.16 m/s of Δv', '16 m/s of Δv', '1.6 m/s of Δv', '160 m/s of Δv'], answer: 2, explain: 'Lunar gravity is 1.62 m/s², so each second of hovering costs about 1.6 m/s.' },
+  { q: 'Your lander gets lighter as it burns fuel. At the same throttle, it…', options: ['Accelerates harder than before', 'Accelerates exactly the same', 'Accelerates more gently now'], answer: 0, explain: 'The same thrust pushes on less mass, so the acceleration rises.' },
+  { q: 'The green “full burn now” stop line has reached the ground. That means…', options: ['Cut the engine right away', 'You are landing perfectly well', 'Wait a little longer first', 'Full power cannot stop you'], answer: 3, explain: 'Even full throttle would not stop you before the ground, so you are already late.' }
+]);
+</script>
+</body>
+</html>

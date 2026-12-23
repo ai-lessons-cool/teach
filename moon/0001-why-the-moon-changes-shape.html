@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the Moon Changes Shape</title>
+<style>/* style.css */
+/* Shared course stylesheet: Moon phases & eclipses.
+   Tufte-inspired: one readable column, notes in the margin, quiet colour. */
+
+:root {
+  --bg: #fffff8;
+  --ink: #1d1d1b;
+  --muted: #6b6b66;
+  --rule: #dcdcd2;
+  --accent: #8a5a00;      /* warm sunlight */
+  --accent-soft: #f6ecd6;
+  --good: #2f6b3a;
+  --good-soft: #e3f0e4;
+  --bad: #9b2c2c;
+  --bad-soft: #f6e1e1;
+  --panel: #f7f5ec;
+  --space: #0f1420;       /* simulator background */
+  --serif: "ET Book", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Gill Sans", "Gill Sans MT", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151515; --ink: #e8e6df; --muted: #9a988f; --rule: #33332f;
+    --accent: #e0b25a; --accent-soft: #2e2716; --good: #7fc68b; --good-soft: #1b2a1d;
+    --bad: #e58b8b; --bad-soft: #2f1c1c; --panel: #1e1e1c;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151515; --ink: #e8e6df; --muted: #9a988f; --rule: #33332f;
+  --accent: #e0b25a; --accent-soft: #2e2716; --good: #7fc68b; --good-soft: #1b2a1d;
+  --bad: #e58b8b; --bad-soft: #2f1c1c; --panel: #1e1e1c;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+article { max-width: 1100px; margin: 0 auto; padding: 3rem 16px 5rem; }
+section { margin: 2.6rem 0; }
+
+/* Main column + margin notes */
+.col { width: 60%; }
+@media (max-width: 860px) { .col { width: 100%; } }
+
+h1 { font-weight: 400; font-size: 2.4rem; line-height: 1.15; margin: 0 0 .3rem; }
+h2 { font-weight: 400; font-style: italic; font-size: 1.55rem; margin: 2.4rem 0 .6rem; }
+h3 { font-weight: 400; font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+p, li { font-size: 1.05rem; }
+.subtitle { font-style: italic; color: var(--muted); font-size: 1.2rem; margin: 0 0 1.8rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .12em; font-size: .7rem; color: var(--accent); }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+strong { font-weight: 600; }
+.muted { color: var(--muted); }
+
+/* Margin notes: float right on wide screens, inline block on narrow */
+.note {
+  float: right; clear: right; width: 32%; margin-right: -40%;
+  font-size: .82rem; line-height: 1.4; color: var(--muted);
+  margin-top: .2rem; margin-bottom: 1rem;
+}
+.col { position: relative; display: flow-root; }
+@media (max-width: 860px) {
+  .note { float: none; width: auto; margin: .6rem 0 1rem; padding-left: .8rem; border-left: 2px solid var(--rule); }
+}
+
+/* The one big idea */
+.big-idea {
+  border-left: 3px solid var(--accent); background: var(--accent-soft);
+  padding: .9rem 1.1rem; margin: 1.4rem 0; font-size: 1.15rem;
+}
+.big-idea p { margin: 0; font-size: 1.15rem; }
+
+/* Task prompts beside a simulator */
+.tasks { counter-reset: t; list-style: none; padding: 0; }
+.tasks li { counter-increment: t; padding-left: 2rem; position: relative; margin: .5rem 0; }
+.tasks li::before {
+  content: counter(t); position: absolute; left: 0; top: .1rem;
+  width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1px solid var(--accent);
+  color: var(--accent); font-family: var(--sans); font-size: .72rem;
+  display: grid; place-items: center;
+}
+details.reveal { margin: .3rem 0 .8rem; font-size: .95rem; }
+details.reveal summary { cursor: pointer; color: var(--accent); font-family: var(--sans); font-size: .8rem; }
+
+/* Buttons & controls */
+button, .btn {
+  font-family: var(--sans); font-size: .85rem; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 4px; padding: .4rem .8rem; transition: border-color .15s, background .15s;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Feedback */
+.feedback { font-family: var(--sans); font-size: .88rem; padding: .55rem .8rem; border-radius: 4px; margin-top: .6rem; }
+.feedback.good { background: var(--good-soft); color: var(--good); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+.feedback:empty { display: none; }
+
+/* Panels (challenge boxes, explain-it boxes) */
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 1.1rem 1.2rem; margin: 1.2rem 0; }
+.panel h3 { margin-top: 0; }
+
+/* Footer nav */
+nav.course { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem;
+  font-family: var(--sans); font-size: .85rem; }
+.ask { font-style: italic; color: var(--muted); }
+
+/* Tables (reference sheets) */
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+th { font-family: var(--sans); font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+/* Print */
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; color: #000; }
+  article { padding: 0; max-width: none; }
+  .no-print, button, nav.course { display: none !important; }
+  .note { color: #444; }
+  .panel, .big-idea { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+
+</style>
+<script>/* moon-sim.js */
+/* MoonSim: reusable Sun–Earth–Moon simulator for the course.
+ *
+ *   MoonSim.create(container, options) -> sim
+ *     options:
+ *       angle        start elongation in degrees (0 = new, 90 = first quarter, 180 = full)
+ *       hemisphere   "N" | "S"  (which way the Earth view is drawn)
+ *       blind        true hides the Earth view + readout (for challenges); sim.reveal() shows them
+ *       showFacing   start with the "half facing Earth" overlay on
+ *       controls     false hides slider/buttons (drag still works)
+ *       observer     true: adds a person on Earth, a time-of-day slider, a horizon, and a sky view   (lesson 2)
+ *       hour         start time for observer mode (0–24)
+ *       shadows      true: draws Earth's and the Moon's shadows; Earth view shows eclipses          (lesson 3)
+ *                    (this is the FLAT model: the Moon's orbit has no tilt, so eclipses happen monthly)
+ *       onChange     fn(angleDeg)
+ *     sim: { getAngle, setAngle, getHour, setHour, setHemisphere, getHemisphere, reveal, conceal, on, el }
+ *
+ *   MoonSim.thumb(angleDeg, sizePx, {hemisphere}) -> <canvas> of the phase as seen from Earth
+ *   MoonSim.sky(angleDeg, hour, sizePx, {hemisphere}) -> <canvas> of the sky an observer sees
+ *   MoonSim.phaseName(a), MoonSim.illum(a), MoonSim.day(a), MoonSim.angleForDate(date)
+ *   MoonSim.riseHour(a), MoonSim.moonAlt(a, hour)
+ *
+ * Geometry: viewed from above Earth's north pole, Sun far to the LEFT, Moon orbits and Earth
+ * spins counter-clockwise. "Elongation" = Sun–Earth–Moon angle measured in the direction of motion.
+ * Observer model is simplified: an observer on the equator-ish, ignoring axial tilt.
+ */
+(function () {
+  const SYNODIC = 29.53;
+  const TAU = Math.PI * 2;
+  const rad = d => d * Math.PI / 180;
+  const norm = d => ((d % 360) + 360) % 360;
+  const signed = d => { d = norm(d); return d > 180 ? d - 360 : d; };
+
+  const PHASES = [
+    [0, "New moon"], [10, "Waxing crescent"], [80, "First quarter"], [100, "Waxing gibbous"],
+    [170, "Full moon"], [190, "Waning gibbous"], [260, "Third quarter"], [280, "Waning crescent"], [350, "New moon"]
+  ];
+  function phaseName(a) {
+    a = norm(a);
+    let name = PHASES[0][1];
+    for (const [start, n] of PHASES) if (a >= start) name = n;
+    return name;
+  }
+  const illum = a => (1 - Math.cos(rad(a))) / 2;
+  const day = a => norm(a) / 360 * SYNODIC;
+
+  // ----- observer helpers (simplified: no axial tilt) -----
+  // Observer's position angle on Earth: noon faces the Sun (left), Earth spins counter-clockwise.
+  const obsAngle = h => rad((h - 12) / 24 * 360);
+  const upVec = h => { const p = obsAngle(h); return [-Math.cos(p), Math.sin(p)]; };
+  const eastVec = h => { const p = obsAngle(h); return [Math.sin(p), Math.cos(p)]; };
+  const moonVec = a => [-Math.cos(rad(a)), Math.sin(rad(a))];
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1];
+  const moonAlt = (a, h) => Math.asin(Math.max(-1, Math.min(1, dot(moonVec(a), upVec(h))))) * 180 / Math.PI;
+  const sunAlt = h => Math.asin(dot([-1, 0], upVec(h))) * 180 / Math.PI;
+  const riseHour = a => norm(6 * 15 + norm(a)) / 15;      // new moon rises ~6:00, each 15° of elongation = 1 hour later
+  const fmtH = h => { h = ((h % 24) + 24) % 24; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${String(mm === 60 ? hh + 1 : hh).padStart(2, "0")}:${String(mm === 60 ? 0 : mm).padStart(2, "0")}`; };
+
+  // Fixed "maria" so the Moon keeps the same face (it is tidally locked).
+  const MARIA = [[-.25, -.35, .28, .2], [.18, -.3, .22, .17], [.3, .05, .2, .25], [-.05, .05, .18, .14],
+                 [-.38, .12, .14, .2], [.05, .45, .16, .1], [-.15, -.6, .1, .07]];
+
+  function drawDisk(ctx, cx, cy, R, base, mare) {
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = base; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+    ctx.fillStyle = mare;
+    for (const [x, y, rx, ry] of MARIA) { ctx.beginPath(); ctx.ellipse(cx + x * R, cy + y * R, rx * R, ry * R, .4, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // Path of the lit part of the disk for a given elongation (lit on the right = waxing, northern view).
+  function litPath(ctx, cx, cy, R, a, hemisphere) {
+    a = norm(a);
+    const waxing = a <= 180;
+    let mirror = waxing ? 1 : -1;
+    if (hemisphere === "S") mirror *= -1;
+    const k = Math.cos(rad(a));
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(mirror, 1);
+    ctx.beginPath();
+    ctx.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, false);
+    const rx = Math.abs(k) * R;
+    if (k >= 0) ctx.ellipse(0, 0, rx, R, 0, Math.PI / 2, -Math.PI / 2, true);
+    else ctx.ellipse(0, 0, rx, R, 0, Math.PI / 2, 3 * Math.PI / 2, false);
+    ctx.closePath();
+    ctx.restore();
+  }
+
+  function drawPhase(ctx, cx, cy, R, a, opts = {}) {
+    const hemi = opts.hemisphere || "N";
+    drawDisk(ctx, cx, cy, R, opts.darkBase || "#23262e", opts.darkMare || "#1c1e25");
+    if (illum(a) < 0.002) return;
+    ctx.save(); litPath(ctx, cx, cy, R, a, hemi); ctx.clip();
+    drawDisk(ctx, cx, cy, R, "#eeeadb", "#c9c4b3");
+    ctx.restore();
+  }
+
+  // ----- eclipse views (flat model) -----
+  const LUNAR_WIN = 12, SOLAR_WIN = 3;   // degrees of elongation either side of full/new where the sim shows an eclipse
+  function drawLunarEclipse(ctx, cx, cy, R, a, hemi) {
+    const d = signed(a - 180);              // negative before full
+    const mir = hemi === "S" ? -1 : 1;
+    const shadowR = 2.7 * R, penR = 4.6 * R;
+    const off = d / LUNAR_WIN * (shadowR + R) * mir;   // shadow centre relative to the Moon
+    drawDisk(ctx, cx, cy, R, "#eeeadb", "#c9c4b3");
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+    ctx.fillStyle = "rgba(15,20,32,.28)"; ctx.beginPath(); ctx.arc(cx + off, cy, penR, 0, TAU); ctx.fill();
+    ctx.fillStyle = "rgba(122,34,14,.9)"; ctx.beginPath(); ctx.arc(cx + off, cy, shadowR, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  function drawSolarEclipse(ctx, cx, cy, R, a, hemi, far) {
+    const d = signed(a);                    // negative before new
+    const mir = hemi === "S" ? -1 : 1;
+    const mR = far ? R * 0.92 : R * 1.04;
+    const central = Math.abs(d) < 0.35;          // snap to dead centre near new moon
+    const off = central ? 0 : -d / SOLAR_WIN * (R + mR) * mir;
+    const cover = central && !far;
+    if (cover) {  // totality: corona
+      const g = ctx.createRadialGradient(cx, cy, R, cx, cy, R * 2.4);
+      g.addColorStop(0, "rgba(240,236,220,.75)"); g.addColorStop(1, "rgba(240,236,220,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 2.4, 0, TAU); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = "#ffd36b"; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + off, cy, mR, 0, TAU); ctx.fillStyle = "#0b0e16"; ctx.fill();
+  }
+  function eclipseState(a) {
+    if (Math.abs(signed(a - 180)) <= LUNAR_WIN) return "lunar";
+    if (Math.abs(signed(a)) <= SOLAR_WIN) return "solar";
+    return null;
+  }
+
+  function hidpi(canvas, w, h) {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  }
+
+  function thumb(a, size = 64, opts = {}) {
+    const c = document.createElement("canvas");
+    const ctx = hidpi(c, size, size);
+    drawPhase(ctx, size / 2, size / 2, size / 2 - 2, a, opts);
+    c.setAttribute("role", "img");
+    c.setAttribute("aria-label", "Moon phase picture");
+    return c;
+  }
+
+  // Sky panorama an observer sees: horizon at the bottom, E–S–W (north) or E–N–W mirrored (south).
+  function drawSky(ctx, W, H, a, h, hemi) {
+    const sAlt = sunAlt(h);
+    const day = Math.max(0, Math.min(1, (sAlt + 8) / 16));
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, mix("#05070d", "#3f78b5", day)); g.addColorStop(1, mix("#141b2e", "#a9c9e6", day));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (day < 0.5) { ctx.fillStyle = `rgba(255,255,255,${0.4 * (1 - day * 2)})`; for (let i = 0; i < 30; i++) ctx.fillRect((i * 97.3) % W, (i * 53.9 + 9) % (H * 0.75), 1, 1); }
+    const hy = H * 0.82;
+    ctx.fillStyle = mix("#0b0f17", "#4d6b3c", day); ctx.fillRect(0, hy, W, H - hy);
+    const labels = hemi === "S" ? ["W", "N", "E"] : ["E", "S", "W"];
+    ctx.fillStyle = day > .5 ? "#1c2a1a" : "#8d909c"; ctx.font = "600 11px system-ui"; ctx.textAlign = "center";
+    [0.06, 0.5, 0.94].forEach((f, i) => ctx.fillText(labels[i], W * f, hy + 15));
+    // position on the sky dome: angle from the east horizon (0) to west horizon (180)
+    const place = (vec, R, drawFn) => {
+      const up = dot(vec, upVec(h)), east = dot(vec, eastVec(h));
+      if (up <= -0.02) return false;
+      const t = Math.atan2(up, east) / Math.PI;      // 0 east … 1 west
+      let x = W * (0.06 + 0.88 * t); if (hemi === "S") x = W - x;
+      const y = hy - Math.max(0, up) * (hy - R - 8) - 0;
+      drawFn(x, y - R * 0.2); return true;
+    };
+    place([-1, 0], 12, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fillStyle = "#ffd36b"; ctx.shadowColor = "#ffd36b"; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0; });
+    const up = place(moonVec(a), 16, (x, y) => drawPhase(ctx, x, y, 15, a, { hemisphere: hemi, darkBase: day > .5 ? "rgba(0,0,0,0)" : "#23262e", darkMare: day > .5 ? "rgba(0,0,0,0)" : "#1c1e25" }));
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, hy, W, 1);
+    return up;
+  }
+  function mix(c1, c2, t) {
+    const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const a = p(c1), b = p(c2);
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+  }
+  function sky(a, h, size = 200, opts = {}) {
+    const c = document.createElement("canvas");
+    const H = Math.round(size * 0.62);
+    const ctx = hidpi(c, size, H);
+    drawSky(ctx, size, H, a, h, opts.hemisphere || "N");
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", "The sky as seen by an observer");
+    c.style.borderRadius = "4px";
+    return c;
+  }
+
+  // ---------- styles, injected once ----------
+  const CSS = `
+  .msim{--sim-bg:#0f1420;background:var(--sim-bg);color:#d9d6cc;border-radius:8px;padding:14px;margin:1.2rem 0;font-family:var(--sans,system-ui);user-select:none}
+  .msim-views{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+  .msim-view{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 280px;max-width:420px}
+  .msim-cap{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#8d909c;text-align:center}
+  .msim canvas.top{cursor:grab;touch-action:none;max-width:100%}
+  .msim canvas.top.drag{cursor:grabbing}
+  .msim-earth{position:relative}
+  .msim-hidden{display:grid;place-items:center;color:#5d6170;font-size:.85rem;text-align:center;border:1px dashed #2c3242;border-radius:6px}
+  .msim-read{font-size:1rem;color:#f1ead6;min-height:1.4em;text-align:center}
+  .msim-read small{color:#8d909c;font-size:.78rem;display:block}
+  .msim-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+  .msim-ctrl button{color:#d9d6cc;border:1px solid #343b4d;background:#161c2b;border-radius:4px;padding:.35rem .7rem;font-size:.8rem;cursor:pointer}
+  .msim-ctrl button:hover{border-color:#e0b25a}
+  .msim-ctrl button[aria-pressed=true]{background:#e0b25a;color:#0f1420;border-color:#e0b25a}
+  .msim-ctrl input[type=range]{flex:1 1 200px;accent-color:#e0b25a;max-width:340px}
+  .msim-ctrl label{font-size:.78rem;color:#8d909c;display:flex;gap:6px;align-items:center;flex:1 1 100%;justify-content:center}
+  .msim-ctrl label input[type=range]{accent-color:#6fd3c1}
+  .msim [hidden]{display:none!important}
+  `;
+  function injectCSS() {
+    if (document.getElementById("msim-css")) return;
+    const s = document.createElement("style"); s.id = "msim-css"; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  function create(container, options = {}) {
+    injectCSS();
+    const o = Object.assign({ angle: 45, hemisphere: "N", blind: false, showFacing: false, controls: true, observer: false, hour: 21, shadows: false }, options);
+    let angle = norm(o.angle), hemi = o.hemisphere, facing = o.showFacing, blind = o.blind, playing = false;
+    let hour = o.hour, far = false;
+    const listeners = o.onChange ? [o.onChange] : [];
+
+    const root = document.createElement("div"); root.className = "msim";
+    root.innerHTML = `
+      <div class="msim-views">
+        <div class="msim-view">
+          <div class="msim-cap">From far above the North Pole</div>
+          <canvas class="top" aria-label="Top-down view. Drag the Moon around its orbit."></canvas>
+        </div>
+        <div class="msim-view">
+          <div class="msim-cap msim-ecap"></div>
+          <div class="msim-earth"><canvas class="ev"></canvas></div>
+          <div class="msim-read" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="msim-ctrl">
+        <button data-act="play" aria-pressed="false">▶ Play</button>
+        <button data-act="back" title="Back one day">−1 day</button>
+        <input type="range" class="ang" min="0" max="359" step="1" aria-label="Moon position (degrees from the Sun)">
+        <button data-act="fwd" title="Forward one day">+1 day</button>
+        <button data-act="facing" aria-pressed="false" title="Show the half of the Moon that faces Earth">Half facing Earth</button>
+        <button data-act="far" aria-pressed="false" title="Put the Moon at the far point of its orbit" hidden>Moon at far point</button>
+        <button data-act="hemi" title="Switch hemisphere"></button>
+        <label class="hourwrap" hidden>Time of day <input type="range" class="hour" min="0" max="23.75" step="0.25" aria-label="Time of day"> <span class="hourtxt"></span></label>
+      </div>`;
+    container.appendChild(root);
+
+    const top = root.querySelector("canvas.top"), ev = root.querySelector("canvas.ev");
+    const read = root.querySelector(".msim-read"), ecap = root.querySelector(".msim-ecap");
+    const earthWrap = root.querySelector(".msim-earth");
+    const slider = root.querySelector("input.ang"), hourSlider = root.querySelector("input.hour");
+    const btn = n => root.querySelector(`[data-act=${n}]`);
+    if (!o.controls) root.querySelector(".msim-ctrl").style.display = "none";
+    if (o.observer) root.querySelector(".hourwrap").hidden = false;
+    if (o.shadows) btn("far").hidden = false;
+    if (o.shadows || o.observer) btn("facing").hidden = true;
+
+    let S = 320, tctx, ectx, E = 220, EH = 220;
+    function layout() {
+      const w = Math.min(360, root.clientWidth - 28);
+      S = Math.max(240, w);
+      E = o.observer ? S : Math.round(S * 0.68);
+      EH = o.observer ? Math.round(S * 0.62) : E;
+      tctx = hidpi(top, S, S);
+      ectx = hidpi(ev, E, EH);
+      draw();
+    }
+
+    function drawTop() {
+      const c = tctx, cx = S / 2, cy = S / 2, r = S * 0.36, er = S * 0.075, mr = S * 0.042;
+      c.clearRect(0, 0, S, S);
+      const a = rad(angle), mx = cx - r * Math.cos(a), my = cy + r * Math.sin(a);
+      // shadows (drawn first, under everything)
+      if (o.shadows) {
+        const gE = c.createLinearGradient(cx, 0, S, 0); gE.addColorStop(0, "rgba(0,0,0,.75)"); gE.addColorStop(1, "rgba(0,0,0,.15)");
+        c.fillStyle = gE; c.beginPath(); c.moveTo(cx, cy - er); c.lineTo(S, cy - er * 0.55); c.lineTo(S, cy + er * 0.55); c.lineTo(cx, cy + er); c.fill();
+        c.fillStyle = "rgba(0,0,0,.6)"; c.beginPath(); c.moveTo(mx, my - mr); c.lineTo(mx + S * 0.5, my - 0.5); c.lineTo(mx + S * 0.5, my + 0.5); c.lineTo(mx, my + mr); c.fill();
+        c.fillStyle = "#5d6170"; c.font = "9px system-ui"; c.textAlign = "right"; c.fillText("Earth's shadow", S - 4, cy - er - 4);
+      }
+      // sunlight arrows from the left
+      c.strokeStyle = "rgba(224,178,90,.35)"; c.fillStyle = "rgba(224,178,90,.55)"; c.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        const y = S * (0.1 + i * 0.16);
+        c.beginPath(); c.moveTo(4, y); c.lineTo(S * 0.11, y); c.stroke();
+        c.beginPath(); c.moveTo(S * 0.11, y); c.lineTo(S * 0.11 - 6, y - 3.5); c.lineTo(S * 0.11 - 6, y + 3.5); c.fill();
+      }
+      c.save(); c.translate(11, cy); c.rotate(-Math.PI / 2);
+      c.fillStyle = "#e0b25a"; c.font = "600 10px system-ui"; c.textAlign = "center"; c.fillText("SUNLIGHT FROM THIS SIDE", 0, 0); c.restore();
+      // orbit
+      c.setLineDash([3, 5]); c.strokeStyle = "#3a4154";
+      c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke(); c.setLineDash([]);
+      const arrA = rad(angle + 35);
+      const ax = cx - r * Math.cos(arrA), ay = cy + r * Math.sin(arrA);
+      const tx = Math.sin(arrA), ty = Math.cos(arrA);
+      c.fillStyle = "#596079";
+      c.beginPath(); c.moveTo(ax + tx * 7, ay + ty * 7); c.lineTo(ax - tx * 3 - ty * 5, ay - ty * 3 + tx * 5); c.lineTo(ax - tx * 3 + ty * 5, ay - ty * 3 - tx * 5); c.fill();
+      // observer's horizon: shade the half of the sky they cannot see
+      if (o.observer) {
+        const u = upVec(hour), ox = cx + u[0] * er, oy = cy + u[1] * er;
+        const L = S * 2, px = -u[1], py = u[0];
+        c.fillStyle = "rgba(0,0,0,.45)";
+        c.beginPath(); c.moveTo(ox + px * L, oy + py * L); c.lineTo(ox - px * L, oy - py * L);
+        c.lineTo(ox - px * L - u[0] * L, oy - py * L - u[1] * L); c.lineTo(ox + px * L - u[0] * L, oy + py * L - u[1] * L); c.fill();
+        c.strokeStyle = "#6fd3c1"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(ox + px * L, oy + py * L); c.lineTo(ox - px * L, oy - py * L); c.stroke(); c.setLineDash([]);
+        c.fillStyle = "#6fd3c1"; c.font = "9px system-ui"; c.textAlign = "center";
+        const lx = ox + u[0] * 40 + px * 60, ly = oy + u[1] * 40 + py * 60;
+        if (lx > 20 && lx < S - 20 && ly > 10 && ly < S - 10) c.fillText("your horizon", lx, ly);
+      }
+      // Earth: lit half faces left
+      c.beginPath(); c.arc(cx, cy, er, 0, TAU); c.fillStyle = "#16304f"; c.fill();
+      c.beginPath(); c.arc(cx, cy, er, Math.PI / 2, 3 * Math.PI / 2); c.fillStyle = "#4f8fd6"; c.fill();
+      if (o.observer) {
+        const u = upVec(hour);
+        c.fillStyle = "#6fd3c1"; c.beginPath(); c.arc(cx + u[0] * er, cy + u[1] * er, 4, 0, TAU); c.fill();
+        c.strokeStyle = "#6fd3c1"; c.lineWidth = 2; c.beginPath(); c.moveTo(cx + u[0] * er, cy + u[1] * er); c.lineTo(cx + u[0] * (er + 9), cy + u[1] * (er + 9)); c.stroke(); c.lineWidth = 1;
+      }
+      c.fillStyle = "#8d909c"; c.font = "10px system-ui"; c.textAlign = "center"; c.fillText(o.observer ? "Earth (you: teal)" : "Earth", cx, cy + er + 13);
+      // Moon
+      c.strokeStyle = "rgba(241,234,214,.13)"; c.beginPath(); c.moveTo(cx, cy); c.lineTo(mx, my); c.stroke();
+      c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fillStyle = "#3b3f4a"; c.fill();
+      c.beginPath(); c.arc(mx, my, mr, Math.PI / 2, 3 * Math.PI / 2); c.fillStyle = "#eeeadb"; c.fill();
+      c.beginPath(); c.arc(mx, my, mr + 6, 0, TAU); c.strokeStyle = "rgba(224,178,90,.35)"; c.lineWidth = 1; c.stroke();
+      if (facing) {
+        const toE = Math.atan2(cy - my, cx - mx);
+        c.lineWidth = 2.5; c.strokeStyle = "#6fd3c1";
+        c.beginPath(); c.arc(mx, my, mr + 3, toE - Math.PI / 2, toE + Math.PI / 2); c.stroke();
+        c.lineWidth = 1; c.setLineDash([2, 3]);
+        c.beginPath();
+        c.moveTo(mx + Math.cos(toE + Math.PI / 2) * (mr + 8), my + Math.sin(toE + Math.PI / 2) * (mr + 8));
+        c.lineTo(mx + Math.cos(toE - Math.PI / 2) * (mr + 8), my + Math.sin(toE - Math.PI / 2) * (mr + 8));
+        c.stroke(); c.setLineDash([]);
+      }
+      c.lineWidth = 1;
+    }
+
+    function drawEarthView() {
+      const c = ectx;
+      c.clearRect(0, 0, E, EH);
+      if (o.observer) return drawSky(c, E, EH, angle, hour, hemi);
+      c.fillStyle = "rgba(255,255,255,.35)";
+      for (let i = 0; i < 26; i++) { const x = (i * 97.3) % E, y = (i * 53.9 + 17) % E; c.fillRect(x, y, 1, 1); }
+      const ec = o.shadows && eclipseState(angle);
+      if (ec === "lunar") drawLunarEclipse(c, E / 2, E / 2, E * 0.22, angle, hemi);
+      else if (ec === "solar") drawSolarEclipse(c, E / 2, E / 2, E * 0.22, angle, hemi, far);
+      else drawPhase(c, E / 2, E / 2, E * 0.4, angle, { hemisphere: hemi });
+    }
+
+    function readout() {
+      const base = `${phaseName(angle)}<small>Day ${day(angle).toFixed(1)} of ${SYNODIC} · ${Math.round(illum(angle) * 100)}% of the face lit</small>`;
+      if (o.observer) {
+        const alt = moonAlt(angle, hour), r = riseHour(angle);
+        const where = alt < 0 ? "Below your horizon: you can't see it" : alt > 60 ? "High in the sky" : alt > 20 ? "Partway up the sky" : "Low near the horizon";
+        const side = alt < 0 ? "" : dot(moonVec(angle), eastVec(hour)) > 0 ? (alt > 60 ? "" : ", in the east") : (alt > 60 ? "" : ", in the west");
+        return `${fmtH(hour)}: ${where}${side}<small>${phaseName(angle)} · rises ≈ ${fmtH(r)}, sets ≈ ${fmtH(r + 12)} (simplified)</small>`;
+      }
+      if (o.shadows) {
+        const ec = eclipseState(angle);
+        if (ec === "lunar") return `Lunar eclipse<small>The full Moon is passing through Earth's shadow. Everyone on Earth's night side can see it.</small>`;
+        if (ec === "solar") return Math.abs(signed(angle)) < 0.35
+          ? `${far ? "Annular" : "Total"} solar eclipse<small>${far ? "The Moon is too far away to cover the Sun completely, so a ring is left." : "The new Moon's shadow falls on Earth. Only people in its small path see totality."}</small>`
+          : `Solar eclipse: partial phase<small>The Moon is sliding across the Sun. Keep going toward new moon (0°).</small>`;
+      }
+      return base;
+    }
+
+    function draw() {
+      if (!tctx) return;
+      drawTop();
+      ecap.textContent = o.observer ? `The sky you see (${hemi === "N" ? "facing south, Northern" : "facing north, Southern"} Hemisphere)`
+        : `What you see from Earth (${hemi === "N" ? "Northern" : "Southern"} Hemisphere)`;
+      btn("hemi").textContent = hemi === "N" ? "Hemisphere: North" : "Hemisphere: South";
+      btn("facing").setAttribute("aria-pressed", String(facing));
+      btn("far").setAttribute("aria-pressed", String(far));
+      slider.value = Math.round(angle);
+      hourSlider.value = hour; root.querySelector(".hourtxt").textContent = fmtH(hour);
+      if (blind) {
+        ev.style.visibility = "hidden";
+        earthWrap.classList.add("msim-hidden");
+        earthWrap.style.width = E + "px"; earthWrap.style.height = EH + "px";
+        read.innerHTML = "<small>Hidden until you check your answer</small>";
+      } else {
+        ev.style.visibility = "visible";
+        earthWrap.classList.remove("msim-hidden");
+        earthWrap.style.width = ""; earthWrap.style.height = "";
+        drawEarthView();
+        read.innerHTML = readout();
+      }
+    }
+
+    function setAngle(a, silent) {
+      angle = norm(a); draw();
+      if (!silent) listeners.forEach(f => f(angle));
+    }
+
+    function angleFromEvent(e) {
+      const b = top.getBoundingClientRect();
+      const dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2;
+      return Math.atan2(dy, -dx) * 180 / Math.PI;
+    }
+    let dragging = false;
+    top.addEventListener("pointerdown", e => { dragging = true; top.classList.add("drag"); top.setPointerCapture(e.pointerId); stop(); setAngle(angleFromEvent(e)); });
+    top.addEventListener("pointermove", e => { if (dragging) setAngle(angleFromEvent(e)); });
+    const end = () => { dragging = false; top.classList.remove("drag"); };
+    top.addEventListener("pointerup", end); top.addEventListener("pointercancel", end);
+
+    slider.addEventListener("input", () => { stop(); setAngle(+slider.value); });
+    hourSlider.addEventListener("input", () => { stop(); hour = +hourSlider.value; draw(); });
+    const perDay = 360 / SYNODIC;
+    btn("back").onclick = () => { stop(); setAngle(angle - perDay); };
+    btn("fwd").onclick = () => { stop(); setAngle(angle + perDay); };
+    btn("facing").onclick = () => { facing = !facing; draw(); };
+    btn("far").onclick = () => { far = !far; draw(); };
+    btn("hemi").onclick = () => { hemi = hemi === "N" ? "S" : "N"; draw(); };
+
+    // Play: in observer mode, time runs (one day = ~6 s) and the Moon creeps along its orbit with it.
+    let last = 0;
+    function tick(t) {
+      if (!playing) return;
+      if (last) {
+        const dt = (t - last) / 1000;
+        if (o.observer) { const dh = dt * 4; hour = (hour + dh) % 24; setAngle(angle + perDay * dh / 24); }
+        else setAngle(angle + dt * 30);
+      }
+      last = t; requestAnimationFrame(tick);
+    }
+    function stop() { playing = false; last = 0; btn("play").textContent = "▶ Play"; btn("play").setAttribute("aria-pressed", "false"); }
+    btn("play").onclick = () => {
+      if (playing) return stop();
+      playing = true; btn("play").textContent = "❚❚ Pause"; btn("play").setAttribute("aria-pressed", "true"); requestAnimationFrame(tick);
+    };
+
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+    layout();
+
+    return {
+      getAngle: () => angle,
+      setAngle: a => setAngle(a, true),
+      getHour: () => hour,
+      setHour: h => { hour = h; draw(); },
+      setHemisphere: h => { hemi = h; draw(); },
+      getHemisphere: () => hemi,
+      reveal: () => { blind = false; draw(); },
+      conceal: () => { blind = true; draw(); },
+      on: f => listeners.push(f),
+      el: root
+    };
+  }
+
+  // Approximate elongation for a date, from the mean synodic month and a reference new moon
+  // (2000-01-06 18:14 UTC). Good to about a day: real lunations vary by several hours.
+  function angleForDate(date = new Date()) {
+    const ref = Date.UTC(2000, 0, 6, 18, 14);
+    const days = (date.getTime() - ref) / 86400000;
+    return norm((days / 29.530589) * 360);
+  }
+
+  window.MoonSim = { create, thumb, sky, drawPhase, phaseName, illum, day, angleForDate, riseHour, moonAlt, fmtH, SYNODIC };
+})();
+
+</script>
+<script>/* quiz.js */
+/* Quiz: multiple-choice retrieval practice with instant feedback.
+ *
+ *   Quiz.mount(container, questions, {shuffle})
+ *   question: { q: "html", options: ["html", ...], answer: index, why: "html shown after answering" }
+ *   An option string of the form "moon:135" renders a phase picture (needs moon-sim.js).
+ *
+ * Keep every option the same length and vary the position of the correct answer.
+ */
+(function () {
+  const CSS = `
+  .quiz-q{margin:1.4rem 0;padding-bottom:1rem;border-bottom:1px solid var(--rule)}
+  .quiz-q p.stem{margin:.2rem 0 .6rem}
+  .quiz-opts{display:grid;gap:.4rem}
+  .quiz-opts.pics{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .quiz-opts button{text-align:left;font-family:var(--serif);font-size:1rem;padding:.5rem .8rem;display:flex;gap:.6rem;align-items:center}
+  .quiz-opts.pics button{justify-content:center;padding:.4rem;background:#0f1420}
+  .quiz-opts button .k{font-family:var(--sans);font-size:.7rem;color:var(--muted);min-width:1em}
+  .quiz-opts button.right{border-color:var(--good);background:var(--good-soft)}
+  .quiz-opts.pics button.right{outline:3px solid var(--good)}
+  .quiz-opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .quiz-opts.pics button.wrong{outline:3px solid var(--bad)}
+  .quiz-opts button:disabled{cursor:default;opacity:1}
+  .quiz-score{font-family:var(--sans);font-size:.9rem;color:var(--muted)}
+  `;
+  function css() { if (document.getElementById("quiz-css")) return; const s = document.createElement("style"); s.id = "quiz-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  function mount(el, questions) {
+    css();
+    let done = 0, right = 0;
+    const score = document.createElement("p"); score.className = "quiz-score";
+    questions.forEach((qq, qi) => {
+      const box = document.createElement("div"); box.className = "quiz-q";
+      box.innerHTML = `<p class="stem"><strong>${qi + 1}.</strong> ${qq.q}</p>`;
+      const opts = document.createElement("div"); opts.className = "quiz-opts";
+      const pics = qq.options.every(x => /^moon:/.test(x));
+      if (pics) opts.classList.add("pics");
+      const fb = document.createElement("div"); fb.className = "feedback";
+      qq.options.forEach((txt, oi) => {
+        const b = document.createElement("button"); b.type = "button";
+        if (pics) {
+          b.appendChild(window.MoonSim.thumb(+txt.split(":")[1], 60, { hemisphere: qq.hemisphere || "N" }));
+          b.setAttribute("aria-label", "Option " + "ABCDEFGH"[oi]);
+        } else b.innerHTML = `<span class="k">${"ABCDEFGH"[oi]}</span><span>${txt}</span>`;
+        b.onclick = () => {
+          opts.querySelectorAll("button").forEach(x => x.disabled = true);
+          const ok = oi === qq.answer;
+          b.classList.add(ok ? "right" : "wrong");
+          opts.children[qq.answer].classList.add("right");
+          fb.className = "feedback " + (ok ? "good" : "bad");
+          fb.innerHTML = (ok ? "Yes. " : "Not quite. ") + (qq.why || "");
+          done++; if (ok) right++;
+          if (done === questions.length) score.textContent = `You got ${right} of ${questions.length}. ` + (right === questions.length ? "Come back in a few days and see if it still sticks." : "Reload the page and try again tomorrow; the gaps are where the learning is.");
+        };
+        opts.appendChild(b);
+      });
+      box.append(opts, fb); el.appendChild(box);
+    });
+    el.appendChild(score);
+  }
+  window.Quiz = { mount };
+})();
+
+</script>
+<script>/* drills.js */
+/* Drills built on MoonSim. Needs moon-sim.js.
+ *
+ *   Drills.place(container, {rounds, tolerance, hemisphere, observer})
+ *     observer: true shows a sky picture at a clock time instead of a bare Moon (lesson 2)
+ *     "Here's what the Moon looks like tonight. Drag it to where it must be."
+ *     The Earth view is hidden until the learner checks. Feedback names the specific mistake.
+ */
+(function () {
+  const CSS = `
+  .drill-head{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:.4rem}
+  .drill-target{background:#0f1420;border-radius:6px;padding:6px;display:grid;place-items:center}
+  .drill-head p{margin:0;flex:1 1 220px}
+  .drill-bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+  .drill-progress{font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+  `;
+  function css() { if (document.getElementById("drill-css")) return; const s = document.createElement("style"); s.id = "drill-css"; s.textContent = CSS; document.head.appendChild(s); }
+  const norm = d => ((d % 360) + 360) % 360;
+  const diff = (a, b) => { const d = Math.abs(norm(a) - norm(b)); return Math.min(d, 360 - d); };
+
+  function place(el, opts = {}) {
+    css();
+    const rounds = opts.rounds || 6, tol = opts.tolerance || 20;
+    const pool = [30, 90, 140, 180, 220, 270, 320, 60, 120, 300, 240];
+    const order = pool.sort(() => Math.random() - .5).slice(0, rounds).map(a => a + Math.round(Math.random() * 10 - 5));
+    // observer mode: pick a clock time when that Moon is well above the horizon
+    const mkHours = () => order.map(a => { const r = MoonSim.riseHour(a); return Math.round(((r + 2 + Math.random() * 8) % 24) * 4) / 4; });
+    let hours = mkHours();
+    let i = 0, score = 0, checked = false;
+
+    el.innerHTML = `
+      <div class="drill-head">
+        <div class="drill-target"></div>
+        <p>${opts.observer ? "You look up and see <em>this</em>. Use the Moon's shape <em>and</em> where it sits in the sky at that time." : "This is the Moon as you see it tonight."} <strong>Drag the Moon in the top-down view</strong> to where it must be in its orbit, then press <em>Check</em>.</p>
+      </div>
+      <div class="drill-sim"></div>
+      <div class="drill-bar">
+        <button class="primary" data-a="check">Check</button>
+        <button data-a="next" hidden>Next moon →</button>
+        <span class="drill-progress"></span>
+      </div>
+      <div class="feedback"></div>`;
+    const tgt = el.querySelector(".drill-target"), fb = el.querySelector(".feedback");
+    const prog = el.querySelector(".drill-progress");
+    const bCheck = el.querySelector("[data-a=check]"), bNext = el.querySelector("[data-a=next]");
+    const sim = MoonSim.create(el.querySelector(".drill-sim"), { angle: 0, blind: true, hemisphere: opts.hemisphere || "N", observer: !!opts.observer, controls: !opts.observer });
+
+    function load() {
+      checked = false;
+      tgt.innerHTML = "";
+      if (opts.observer) {
+        tgt.appendChild(MoonSim.sky(order[i], hours[i], 200, { hemisphere: sim.getHemisphere() }));
+        const cap = document.createElement("div"); cap.style.cssText = "color:#d9d6cc;font:12px var(--sans);margin-top:4px";
+        cap.textContent = "Your clock says " + MoonSim.fmtH(hours[i]); tgt.appendChild(cap);
+        sim.setHour(hours[i]);
+      } else tgt.appendChild(MoonSim.thumb(order[i], 86, { hemisphere: sim.getHemisphere() }));
+      sim.setAngle(0); sim.conceal();
+      fb.className = "feedback"; fb.innerHTML = "";
+      bCheck.hidden = false; bNext.hidden = true;
+      prog.textContent = `Moon ${i + 1} of ${rounds} · ${score} right so far`;
+    }
+    function check() {
+      const t = order[i], g = sim.getAngle(), e = diff(g, t);
+      checked = true; sim.reveal();
+      let msg;
+      if (e <= tol) { score++; msg = `<strong>Right.</strong> That's a ${MoonSim.phaseName(t).toLowerCase()}, about day ${MoonSim.day(t).toFixed(0)} of the cycle.`; fb.className = "feedback good"; }
+      else {
+        fb.className = "feedback bad";
+        if (diff(g, 360 - t) <= tol) msg = `Close: the right <em>amount</em> of Moon is lit, but on the wrong side. That's the mirror image: one is growing (waxing) and the other shrinking (waning). Compare the two Moon pictures.`;
+        else if (diff(g, t + 180) <= tol + 10) msg = `You've swapped light and dark. Remember: the lit half always faces the Sun (left). Where would the Moon have to be for <em>that much</em> of its lit half to face Earth?`;
+        else msg = `Not there yet. Look at the Earth view now revealed and compare it with the target. Too much lit? Move the Moon toward the Sun. Too little? Move it away.`;
+        msg += ` <span class="muted">(Target: ${MoonSim.phaseName(t).toLowerCase()}.)</span>`;
+      }
+      fb.innerHTML = msg;
+      bCheck.hidden = true; bNext.hidden = false;
+      bNext.textContent = i + 1 < rounds ? "Next moon →" : "See score";
+      prog.textContent = `Moon ${i + 1} of ${rounds} · ${score} right so far`;
+    }
+    function next() {
+      i++;
+      if (i >= rounds) {
+        fb.className = "feedback " + (score >= rounds - 1 ? "good" : "bad");
+        fb.innerHTML = `<strong>${score} of ${rounds}.</strong> ` + (score >= rounds - 1 ? "You can place a Moon from its shape. That's the core skill." : "Play with the simulator above a bit more (turn on <em>Half facing Earth</em>) and try again.") + ` <button data-a="again">Go again</button>`;
+        fb.querySelector("[data-a=again]").onclick = () => { i = 0; score = 0; order.sort(() => Math.random() - .5); hours = mkHours(); load(); };
+        bNext.hidden = true; return;
+      }
+      load();
+    }
+    bCheck.onclick = check; bNext.onclick = next;
+    load();
+  }
+
+  /*   Drills.season(container, {rounds})   (needs eclipse-sim.js)
+   *     Shows one real eclipse season (from the model, which matches NASA within ~a day) and asks
+   *     for the date of the middle of the NEXT season. Feedback in days, with the real eclipses.
+   */
+  function seasons(from, to) {
+    const ev = EclipseSim.find(from, to), out = [];
+    for (const e of ev) {
+      const lastS = out[out.length - 1];
+      if (lastS && (e.date - lastS[lastS.length - 1].date) / 864e5 < 45) lastS.push(e); else out.push([e]);
+    }
+    return out.map(list => ({ list, mid: new Date(list.reduce((a, e) => a + +e.date, 0) / list.length) }));
+  }
+  function season(el, opts = {}) {
+    css();
+    const rounds = opts.rounds || 4, tol = opts.tolerance || 12;
+    const all = seasons(new Date("2026-01-01"), new Date("2045-01-01"));
+    const picks = all.slice(0, -1).map((s, i) => i).sort(() => Math.random() - .5).slice(0, rounds);
+    let r = 0, score = 0;
+    el.innerHTML = `<div class="drill-q"></div>
+      <div class="drill-bar" style="margin-top:.6rem">
+        <label style="font-family:var(--sans);font-size:.85rem">Middle of the next season: <input type="date" class="drill-date"></label>
+        <button class="primary" data-a="check">Check</button>
+        <button data-a="next" hidden>Next →</button>
+        <span class="drill-progress"></span>
+      </div>
+      <div class="feedback"></div>`;
+    const q = el.querySelector(".drill-q"), inp = el.querySelector(".drill-date"), fb = el.querySelector(".feedback");
+    const bC = el.querySelector("[data-a=check]"), bN = el.querySelector("[data-a=next]"), prog = el.querySelector(".drill-progress");
+    const P = d => EclipseSim.pretty(d);
+    const list = s => s.list.map(e => `${P(e.date)} (${e.kind})`).join(", ");
+    function load() {
+      const s = all[picks[r]];
+      q.innerHTML = `<p>One eclipse season brings: <strong>${list(s)}</strong>. Its middle is about <strong>${P(s.mid)}</strong>.</p><p>When is the <em>middle of the next</em> eclipse season?</p>`;
+      inp.value = ""; fb.className = "feedback"; fb.innerHTML = ""; bC.hidden = false; bN.hidden = true;
+      prog.textContent = `Season ${r + 1} of ${rounds} · ${score} right`;
+    }
+    bC.onclick = () => {
+      if (!inp.value) { fb.className = "feedback bad"; fb.textContent = "Pick a date first. Rough is fine."; return; }
+      const s = all[picks[r]], n = all[picks[r] + 1], g = Date.parse(inp.value + "T12:00:00Z");
+      const err = Math.round((g - n.mid) / 864e5);
+      const ok = Math.abs(err) <= tol; if (ok) score++;
+      fb.className = "feedback " + (ok ? "good" : "bad");
+      fb.innerHTML = (ok ? `<strong>Yes</strong>, within ${Math.abs(err)} days. ` : `<strong>${Math.abs(err)} days ${err > 0 ? "late" : "early"}.</strong> `) +
+        `The next season is centred on ${P(n.mid)} and brings ${list(n)}. Gap: ${Math.round((n.mid - s.mid) / 864e5)} days. The rule of thumb is <em>add about 173 days</em>.`;
+      bC.hidden = true; bN.hidden = false; bN.textContent = r + 1 < rounds ? "Next →" : "See score";
+      prog.textContent = `Season ${r + 1} of ${rounds} · ${score} right`;
+    };
+    bN.onclick = () => {
+      r++;
+      if (r >= rounds) { fb.className = "feedback " + (score >= rounds - 1 ? "good" : "bad"); fb.innerHTML = `<strong>${score} of ${rounds}.</strong> ${score >= rounds - 1 ? "You can forecast eclipse seasons years ahead." : "Remember: half an eclipse year is about 173 days, a little under six months."}`; bN.hidden = true; return; }
+      load();
+    };
+    load();
+  }
+  window.Drills = { place, season, seasons };
+})();
+
+</script>
+</head>
+<body>
+<article>
+  <div class="kicker">Moon phases &amp; eclipses · Lesson 1</div>
+  <h1>Why the Moon changes shape</h1>
+  <p class="subtitle">One idea, one simulator, and by the end you can work out where the Moon is just by looking at it.</p>
+
+  <section class="col">
+    <p class="note">The Sun always lights half of the Moon, and the other half stays dark. Phases are how much of that lit half we can see. <a href="https://science.nasa.gov/moon/moon-phases/">NASA Science, “Moon Phases”</a></p>
+    <div class="big-idea"><p><strong>The Moon is always half lit, like any ball in sunlight.</strong> As it circles Earth, we see more or less of that lit half. That's the whole of it.</p></div>
+    <p>The Moon makes no light of its own. The Sun is so far away that its light reaches the Earth and the Moon from the same direction. So the Moon's sunlit half always faces the Sun, wherever the Moon is in its orbit.</p>
+    <p>What changes over the month is <em>our angle</em>. Sometimes the lit half faces us, sometimes it faces away, and usually we see part of each half.</p>
+  </section>
+
+  <section>
+    <h2 class="col">Play first</h2>
+    <div class="col">
+      <p class="note">The simulator keeps the Moon's surface markings fixed. The Moon always shows the same face to Earth, so the "man in the Moon" never turns away. Only the lighting moves across him.</p>
+      <p>Drag the Moon around its orbit, or press Play. On the left you're looking down from far above the North Pole, with sunlight coming from the left. On the right is what you'd see from Earth.</p>
+    </div>
+    <div id="sim"></div>
+    <div class="col">
+      <ol class="tasks">
+        <li>Put the Moon where it looks completely dark from Earth. Where is it compared with the Sun?
+          <details class="reveal"><summary>Check</summary>Between Earth and the Sun. Its lit half faces away from us, so we see the dark half. That's a <strong>new moon</strong>.</details></li>
+        <li>Now make it a full, bright disk. Where is it this time?
+          <details class="reveal"><summary>Check</summary>On the far side of Earth from the Sun. The whole lit half faces us. That's a <strong>full moon</strong>.</details></li>
+        <li>Turn on <em>Half facing Earth</em>. The teal arc marks the half of the Moon we can see. Drag slowly and watch how much of the white (lit) half sits inside the teal arc. <strong>That overlap is the phase.</strong></li>
+        <li>Find a Moon that's exactly half lit. Why is it called a "quarter" when it looks half lit?
+          <details class="reveal"><summary>Check</summary>It's a quarter of the way round its orbit, at 90° from the Sun. The name counts how far through the cycle it is, not how much of it looks lit. (We're seeing half of the half that's lit.)</details></li>
+        <li>Press <em>Today's Moon</em> below. Then go outside tonight or tomorrow and compare.</li>
+      </ol>
+      <p class="no-print"><button id="today">Today's Moon</button> <span id="today-out" class="muted"></span></p>
+      <p class="note">One full cycle, new moon to new moon, takes about 29.5 days (<a href="https://science.nasa.gov/moon/moon-phases/">NASA</a>). One trip round Earth measured against the stars is only about 27.3 days. The cycle takes longer because Earth moves round the Sun in the meantime, so the Moon has to go a bit further to line up again (<a href="https://en.wikipedia.org/wiki/Lunar_month">Wikipedia: Lunar month</a>).</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>It isn't Earth's shadow</h2>
+    <p class="note">Earth's shadow <em>does</em> sometimes fall on the Moon. That's a lunar eclipse, and it can only happen at full moon. It's coming in a later lesson.</p>
+    <p>Lots of people think Earth's shadow causes the phases. The simulator shows why that can't be right. Earth's shadow points <em>away</em> from the Sun, toward the right-hand side of the top-down view. But crescent Moons show up when the Moon is on the <em>left</em>, near the Sun, where Earth's shadow never reaches. A crescent's dark part is the Moon's own night side.</p>
+  </section>
+
+  <section class="col">
+    <h2>Practice: place the Moon</h2>
+    <p>Now go the other way. You get the Moon as it looks from Earth, and you have to work out where it is. The Earth view stays hidden until you check, so you have to reason it out rather than match pictures.</p>
+  </section>
+  <div id="drill" class="panel"></div>
+
+  <section class="col">
+    <h2>Check what stuck</h2>
+    <p class="muted">Try to answer before you look back at the simulator. The effort of remembering is what makes it stick.</p>
+    <div id="quiz"></div>
+  </section>
+
+  <section class="col">
+    <h2>Explain it to a friend</h2>
+    <div class="panel">
+      <h3>The one sentence</h3>
+      <p>“The Sun always lights half the Moon. As the Moon circles us each month, we see more or less of that lit half.”</p>
+      <h3>The demo (two minutes, one lamp)</h3>
+      <ol>
+        <li>In a dark room, put a lamp with no shade on one side. That's the Sun.</li>
+        <li>Your head is the Earth. Hold a ball or an orange at arm's length. That's the Moon.</li>
+        <li>Turn slowly on the spot, counter-clockwise (to your left), keeping your eyes on the ball. It goes crescent, half, full, half, crescent.</li>
+        <li>Ask your friend: <em>"Is my head's shadow making those shapes?"</em> (Only when the ball is directly behind your head, away from the lamp. That's an eclipse.)</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>Read next</h2>
+    <p><a href="https://science.nasa.gov/moon/moon-phases/"><strong>NASA Science: Moon Phases</strong></a> is short, authoritative, and has the eight phase names you'll use from now on. Read it once, then try explaining it to someone without looking.</p>
+    <p>Cheat sheet for later: <span>Moon phases at a glance</span> (prints on one page).</p>
+  </section>
+
+  <section class="col">
+    <div class="big-idea">
+      <p><strong>Something to think about.</strong> At every new moon, the Moon passes between Earth and the Sun. So why isn't every new moon a solar eclipse? Write your guess down. You'll test it in the simulator in <a href="0004-the-five-degree-tilt.html">Lesson 4</a>. First, <a href="0002-reading-the-real-moon.html">Lesson 2</a> takes what you just learned out to the real sky.</p>
+    </div>
+    <p class="ask">Something unclear, or the simulator did something you didn't expect? Ask your teacher (the agent in your terminal) anything. For example: "why does the quarter moon look like half?" or "what's it like from the Southern Hemisphere?"</p>
+  </section>
+
+  <nav class="course col">
+    <span class="muted">← Start of course</span>
+    <span>Reference: Moon phases at a glance</span>
+    <a href="0002-reading-the-real-moon.html">Lesson 2: Reading the real Moon →</a>
+  </nav>
+</article>
+
+<script>
+  const sim = MoonSim.create(document.getElementById("sim"), { angle: 40 });
+
+  document.getElementById("today").onclick = () => {
+    const a = MoonSim.angleForDate(new Date());
+    sim.setAngle(a);
+    document.getElementById("today-out").textContent =
+      `About ${MoonSim.phaseName(a).toLowerCase()}, day ${MoonSim.day(a).toFixed(0)} of the cycle (give or take a day).`;
+  };
+
+  Drills.place(document.getElementById("drill"), { rounds: 6 });
+
+  Quiz.mount(document.getElementById("quiz"), [
+    { q: "Why does the Moon sometimes look like a thin crescent?",
+      options: ["Earth's shadow covers most of the Moon", "We see only a sliver of its sunlit half", "Clouds of dust hide most of its surface", "The Moon rotates its dark side to face us"],
+      answer: 1, why: "Half of the Moon is always lit. At a crescent, most of that lit half faces away from us." },
+    { q: "At full moon, where is the Moon compared with the Sun and Earth?",
+      options: ["Between the Sun and Earth, near the Sun", "Ninety degrees away from the Sun's line", "On the far side of Earth from the Sun", "Directly above Earth's North Pole region"],
+      answer: 2, why: "Opposite the Sun, so its whole lit half faces us." },
+    { q: "The Moon is a quarter of the way round its orbit after new moon (90° from the Sun). Which one will you see? (Northern Hemisphere)",
+      options: ["moon:270", "moon:45", "moon:135", "moon:90"],
+      answer: 3, why: "First quarter: half the face is lit, on the <em>right</em> in the Northern Hemisphere, because the Moon is waxing (getting bigger)." },
+    { q: "A friend says phases are caused by Earth's shadow. Which reply proves them wrong best?",
+      options: ["Crescents occur on the Sun's side, where Earth casts no shadow", "The Moon makes its own light, so shadows never change its look", "Earth's shadow is far too small to cover any part of the Moon", "Phases come from the Moon moving closer and farther from us"],
+      answer: 0, why: "Earth's shadow points away from the Sun. Crescents happen when the Moon is on the Sun's side, nowhere near the shadow. (The other three options are all false.)" },
+    { q: "Tonight's Moon is at first quarter. What will it look like about a week from now?",
+      options: ["A thin crescent, lit on the left side", "A full moon, a whole bright disk", "A new moon, almost invisible to us", "A third quarter, lit on the left half"],
+      answer: 1, why: "A week is about a quarter of the 29.5-day cycle, so the Moon moves from 90° to 180°: full." }
+  ]);
+</script>
+</body>
+</html>
